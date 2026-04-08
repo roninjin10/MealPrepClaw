@@ -1,0 +1,15 @@
+{
+  "name": "mcp-server-poc",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "bun run server.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.12"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "preference-engine-poc",
+  "version": "0.1.0",
+  "private": true,
+  "devDependencies": {
+    "@types/bun": "^1.2.0"
+  }
+}

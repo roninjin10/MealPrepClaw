@@ -1,0 +1,17 @@
+{
+  "name": "healthkit-server",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "start": "bun run src/main.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "hono": "^4.7.6",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.12"
+  }
+}

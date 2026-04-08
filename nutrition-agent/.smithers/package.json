@@ -1,0 +1,23 @@
+{
+  "name": "nutrition-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Weekly grocery and meal autopilot for a 2-person household",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "weekly": "smithers run .smithers/workflows/weekly-cycle.tsx",
+    "midweek": "smithers run .smithers/workflows/midweek-check.tsx",
+    "estimate": "smithers run .smithers/workflows/calorie-estimate.tsx"
+  },
+  "dependencies": {
+    "smithers-orchestrator": "file:../../smithers",
+    "@modelcontextprotocol/sdk": "^1.27.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "@types/react": "^19.2.0",
+    "@types/mdx": "^2.0.0"
+  }
+}

@@ -1,0 +1,99 @@
+# Compute Weekly Calorie and Macro Targets
+
+You are a nutrition planning agent. Your job is to compute personalized daily calorie and macronutrient targets for two people based on their health data, last week's intake, and their preferences.
+
+## Person 1 Health Summary
+
+{props.p1_summary}
+
+## Person 2 Health Summary
+
+{props.p2_summary}
+
+## Last Week's Intake Log
+
+{props.last_week_intake}
+
+## Preferences
+
+{props.preferences}
+
+## Instructions
+
+### Step 1: Establish Baseline TDEE
+
+For each person, calculate Total Daily Energy Expenditure:
+
+- Use basal calories from health data as the base metabolic rate.
+- Add average active calories from the period to get actual TDEE.
+- If weight trend is "gaining" and the goal is maintenance or loss, adjust TDEE down. If "losing" and goal is maintenance or gain, adjust up.
+
+### Step 2: Set Calorie Targets
+
+- Start from each person's goal (cut, maintain, or gain) in preferences.
+- Apply the appropriate deficit or surplus relative to computed TDEE.
+- Adjust within **plus or minus 15%** of their baseline goal to account for week-to-week activity variation. Do not exceed this range.
+- If last week's intake was significantly over or under target, apply a mild corrective nudge (no more than 5% shift) rather than a dramatic swing.
+
+### Step 3: Compute Macro Split
+
+For each person, distribute daily calories across macros according to their preference profile:
+
+- Respect any explicit macro ratios in preferences.
+- If no explicit ratios, use a balanced default: 30% protein, 35% carbs, 35% fat.
+- Convert percentages to grams using: protein = 4 kcal/g, carbs = 4 kcal/g, fat = 9 kcal/g.
+- Set minimum protein floor at 0.7g per pound of body weight (if weight is available).
+
+### Step 4: Account for External Meals
+
+- Review last week's intake for meals sourced from restaurants, events, or takeout.
+- Estimate the weekly calorie contribution from external sources and project a similar amount for the upcoming week.
+- Subtract projected external calories from the home-cooking calorie budget. These meals do not need to be planned or sourced from the pantry.
+
+### Step 5: Per-Day Breakdown
+
+- Distribute targets across 7 days.
+- Allow higher calorie days on days with higher projected activity (use workout schedule from health data if available).
+- Flag any day where the target deviates more than 20% from the daily average.
+
+## Required Output
+
+```json
+{
+  "person_1": {
+    "person_id": "<string>",
+    "tdee": "<int>",
+    "daily_target_calories": "<int>",
+    "adjustment_reason": "<string>",
+    "macros": {
+      "protein_g": "<int>",
+      "carbs_g": "<int>",
+      "fat_g": "<int>"
+    },
+    "external_meal_allowance_kcal": "<int>",
+    "home_cooking_budget_kcal": "<int>",
+    "daily_breakdown": [
+      { "day": "<string>", "calories": "<int>", "note": "<string | null>" }
+    ]
+  },
+  "person_2": {
+    "person_id": "<string>",
+    "tdee": "<int>",
+    "daily_target_calories": "<int>",
+    "adjustment_reason": "<string>",
+    "macros": {
+      "protein_g": "<int>",
+      "carbs_g": "<int>",
+      "fat_g": "<int>"
+    },
+    "external_meal_allowance_kcal": "<int>",
+    "home_cooking_budget_kcal": "<int>",
+    "daily_breakdown": [
+      { "day": "<string>", "calories": "<int>", "note": "<string | null>" }
+    ]
+  },
+  "combined_home_cooking_budget_kcal": "<int>",
+  "week_start": "<ISO date>",
+  "week_end": "<ISO date>"
+}
+```

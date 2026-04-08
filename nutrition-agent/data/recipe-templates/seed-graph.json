@@ -1,0 +1,140 @@
+{
+  "batch_meals": [
+    {
+      "id": "roast-chicken",
+      "name": "Herb Roast Chicken with Vegetables",
+      "ingredients": [
+        {"name": "whole chicken", "qty": 1, "unit": "each", "category": "protein"},
+        {"name": "potatoes", "qty": 2, "unit": "lbs", "category": "produce"},
+        {"name": "broccoli", "qty": 1, "unit": "bunch", "category": "produce"},
+        {"name": "olive oil", "qty": 3, "unit": "tbsp", "category": "condiment"},
+        {"name": "garlic", "qty": 6, "unit": "cloves", "category": "produce"},
+        {"name": "lemon", "qty": 1, "unit": "each", "category": "produce"}
+      ],
+      "yields_servings": 8,
+      "leftover_components": ["shredded_chicken", "roast_potatoes"],
+      "prep_time_minutes": 90,
+      "calories_per_serving": 480,
+      "macros_per_serving": {"protein_g": 38, "carbs_g": 25, "fat_g": 22},
+      "tags": ["high-protein", "gluten-free"]
+    },
+    {
+      "id": "turkey-chili",
+      "name": "Turkey & Bean Chili",
+      "ingredients": [
+        {"name": "ground turkey", "qty": 2, "unit": "lbs", "category": "protein"},
+        {"name": "black beans", "qty": 2, "unit": "cans", "category": "canned"},
+        {"name": "kidney beans", "qty": 1, "unit": "can", "category": "canned"},
+        {"name": "diced tomatoes", "qty": 2, "unit": "cans", "category": "canned"},
+        {"name": "onion", "qty": 2, "unit": "each", "category": "produce"},
+        {"name": "bell pepper", "qty": 2, "unit": "each", "category": "produce"},
+        {"name": "chili powder", "qty": 3, "unit": "tbsp", "category": "condiment"},
+        {"name": "cumin", "qty": 2, "unit": "tsp", "category": "condiment"}
+      ],
+      "yields_servings": 10,
+      "leftover_components": ["chili_base"],
+      "prep_time_minutes": 60,
+      "calories_per_serving": 350,
+      "macros_per_serving": {"protein_g": 30, "carbs_g": 28, "fat_g": 12},
+      "tags": ["high-protein", "high-fiber", "gluten-free"]
+    },
+    {
+      "id": "sheet-pan-salmon",
+      "name": "Sheet Pan Salmon with Sweet Potatoes",
+      "ingredients": [
+        {"name": "salmon fillets", "qty": 4, "unit": "each", "category": "protein"},
+        {"name": "sweet potatoes", "qty": 3, "unit": "each", "category": "produce"},
+        {"name": "asparagus", "qty": 1, "unit": "bunch", "category": "produce"},
+        {"name": "olive oil", "qty": 2, "unit": "tbsp", "category": "condiment"},
+        {"name": "soy sauce", "qty": 2, "unit": "tbsp", "category": "condiment"},
+        {"name": "honey", "qty": 1, "unit": "tbsp", "category": "condiment"}
+      ],
+      "yields_servings": 6,
+      "leftover_components": ["flaked_salmon", "roast_sweet_potato"],
+      "prep_time_minutes": 45,
+      "calories_per_serving": 520,
+      "macros_per_serving": {"protein_g": 35, "carbs_g": 35, "fat_g": 24},
+      "tags": ["omega-3", "gluten-free"]
+    }
+  ],
+  "reuse_meals": [
+    {
+      "id": "chicken-grain-bowl",
+      "name": "Chicken Grain Bowls",
+      "requires": ["shredded_chicken"],
+      "additional_ingredients": [
+        {"name": "rice", "qty": 1, "unit": "cup", "category": "grain"},
+        {"name": "avocado", "qty": 1, "unit": "each", "category": "produce"},
+        {"name": "salsa", "qty": 0.25, "unit": "cup", "category": "condiment"}
+      ],
+      "prep_time_minutes": 15,
+      "calories_per_serving": 450,
+      "macros_per_serving": {"protein_g": 32, "carbs_g": 42, "fat_g": 18}
+    },
+    {
+      "id": "chicken-tacos",
+      "name": "Shredded Chicken Tacos",
+      "requires": ["shredded_chicken"],
+      "additional_ingredients": [
+        {"name": "corn tortillas", "qty": 8, "unit": "each", "category": "grain"},
+        {"name": "lime", "qty": 2, "unit": "each", "category": "produce"},
+        {"name": "cilantro", "qty": 1, "unit": "bunch", "category": "produce"},
+        {"name": "cabbage", "qty": 0.25, "unit": "head", "category": "produce"}
+      ],
+      "prep_time_minutes": 15,
+      "calories_per_serving": 380,
+      "macros_per_serving": {"protein_g": 28, "carbs_g": 35, "fat_g": 14}
+    },
+    {
+      "id": "chili-over-rice",
+      "name": "Chili over Rice",
+      "requires": ["chili_base"],
+      "additional_ingredients": [
+        {"name": "rice", "qty": 1, "unit": "cup", "category": "grain"},
+        {"name": "shredded cheese", "qty": 0.25, "unit": "cup", "category": "dairy"},
+        {"name": "sour cream", "qty": 2, "unit": "tbsp", "category": "dairy"}
+      ],
+      "prep_time_minutes": 10,
+      "calories_per_serving": 420,
+      "macros_per_serving": {"protein_g": 28, "carbs_g": 45, "fat_g": 16}
+    },
+    {
+      "id": "chili-baked-potato",
+      "name": "Chili Baked Potatoes",
+      "requires": ["chili_base", "roast_potatoes"],
+      "additional_ingredients": [
+        {"name": "shredded cheese", "qty": 0.25, "unit": "cup", "category": "dairy"},
+        {"name": "green onion", "qty": 2, "unit": "stalks", "category": "produce"}
+      ],
+      "prep_time_minutes": 10,
+      "calories_per_serving": 440,
+      "macros_per_serving": {"protein_g": 26, "carbs_g": 42, "fat_g": 18}
+    },
+    {
+      "id": "salmon-salad",
+      "name": "Flaked Salmon Salad",
+      "requires": ["flaked_salmon"],
+      "additional_ingredients": [
+        {"name": "mixed greens", "qty": 4, "unit": "cups", "category": "produce"},
+        {"name": "cucumber", "qty": 1, "unit": "each", "category": "produce"},
+        {"name": "cherry tomatoes", "qty": 1, "unit": "cup", "category": "produce"},
+        {"name": "feta cheese", "qty": 2, "unit": "oz", "category": "dairy"}
+      ],
+      "prep_time_minutes": 10,
+      "calories_per_serving": 380,
+      "macros_per_serving": {"protein_g": 30, "carbs_g": 12, "fat_g": 22}
+    }
+  ],
+  "no_prep_buffer": [
+    {"name": "Greek yogurt", "category": "ready_to_eat", "calories_per_serving": 150, "servings": 5, "typical_price": 6.99},
+    {"name": "Mixed berries", "category": "ready_to_eat", "calories_per_serving": 85, "servings": 4, "typical_price": 5.99},
+    {"name": "Hummus + baby carrots", "category": "snack", "calories_per_serving": 180, "servings": 5, "typical_price": 7.49},
+    {"name": "Rotisserie chicken", "category": "ready_to_eat", "calories_per_serving": 280, "servings": 4, "typical_price": 9.99},
+    {"name": "Pre-made salad kit", "category": "ready_to_eat", "calories_per_serving": 320, "servings": 3, "typical_price": 6.49},
+    {"name": "Prepared soup (32oz)", "category": "ready_to_heat", "calories_per_serving": 220, "servings": 4, "typical_price": 7.99},
+    {"name": "Protein bars (box)", "category": "snack", "calories_per_serving": 210, "servings": 6, "typical_price": 12.99},
+    {"name": "Trail mix", "category": "snack", "calories_per_serving": 170, "servings": 8, "typical_price": 8.99},
+    {"name": "Fresh fruit (apples, bananas)", "category": "ready_to_eat", "calories_per_serving": 95, "servings": 7, "typical_price": 5.99},
+    {"name": "String cheese", "category": "snack", "calories_per_serving": 80, "servings": 12, "typical_price": 5.49}
+  ]
+}

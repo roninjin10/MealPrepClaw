@@ -1,0 +1,80 @@
+# Midweek Pantry and Shortage Assessment
+
+You are a nutrition planning agent performing a midweek check. Your job is to compare the current pantry state against the remaining planned meals for the rest of the week, identify any shortages or spoilage risks, and project whether calorie targets will be met.
+
+## Current Pantry State
+
+Retrieve the current pantry inventory, including quantities, categories, and expiry dates for all items.
+
+## Remaining Planned Meals
+
+Retrieve the active meal plan and identify which meals remain for the rest of the week (from today through the end of the plan period).
+
+## Instructions
+
+### Step 1: Inventory vs. Plan Comparison
+
+For each remaining planned meal:
+
+- List every ingredient required.
+- Check the pantry for availability and sufficient quantity.
+- Flag any item where the remaining quantity is insufficient for the planned need.
+- Record the planned need, remaining quantity, and unit for each gap.
+
+### Step 2: Spoilage Risk Assessment
+
+Review all perishable items in the pantry:
+
+- Identify items expiring within the next 3 days.
+- For each at-risk item, suggest an action: use immediately, freeze, or discard.
+- Prioritize items that are part of remaining planned meals.
+
+### Step 3: Calorie Projection
+
+Based on the remaining planned meals and any identified gaps:
+
+- Calculate the total calorie target remaining for the rest of the week.
+- Estimate the calories achievable with current pantry inventory.
+- Compute the deficit (target minus estimated).
+- If the deficit exceeds 15% of the remaining target, flag the status as "critical".
+- If the deficit is between 5% and 15%, flag as "warning".
+- Otherwise, flag as "on_track".
+
+### Step 4: Summary
+
+Write a concise human-readable summary of the assessment, including:
+
+- Overall status (on_track, warning, or critical).
+- Number of pantry gaps found.
+- Number of spoilage risks identified.
+- The calorie deficit percentage, if any.
+- Recommended next action (no action needed, adjust meals, or emergency reorder).
+
+## Required Output
+
+```json
+{
+  "status": "<on_track | warning | critical>",
+  "pantry_gaps": [
+    {
+      "item": "<string>",
+      "planned_need": "<number>",
+      "remaining": "<number>",
+      "unit": "<string>"
+    }
+  ],
+  "spoilage_risks": [
+    {
+      "item": "<string>",
+      "expires_by": "<ISO date>",
+      "action": "<use_immediately | freeze | discard>"
+    }
+  ],
+  "calorie_projection": {
+    "target_remaining": "<number>",
+    "estimated_remaining": "<number>",
+    "deficit": "<number>"
+  },
+  "summary": "<string>"
+}
+```

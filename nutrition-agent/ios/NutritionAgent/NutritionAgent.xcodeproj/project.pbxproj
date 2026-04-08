@@ -1,0 +1,551 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10001001000000100000001 /* NutritionAgentApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000001 /* NutritionAgentApp.swift */; };
+		A10001001000000100000002 /* UserProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000002 /* UserProfile.swift */; };
+		A10001001000000100000003 /* PantryItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000003 /* PantryItem.swift */; };
+		A10001001000000100000004 /* PlannedMeal.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000004 /* PlannedMeal.swift */; };
+		A10001001000000100000005 /* GroceryItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000005 /* GroceryItem.swift */; };
+		A10001001000000100000006 /* MealPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000006 /* MealPlan.swift */; };
+		A10001001000000100000007 /* GroceryOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000007 /* GroceryOrder.swift */; };
+		A10001001000000100000008 /* WeekStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000008 /* WeekStatus.swift */; };
+		A10001001000000100000009 /* MockDataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000009 /* MockDataService.swift */; };
+		A10001001000000100000010 /* OnboardingState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000010 /* OnboardingState.swift */; };
+		A10001001000000100000011 /* OnboardingContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000011 /* OnboardingContainerView.swift */; };
+		A10001001000000100000012 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000012 /* WelcomeView.swift */; };
+		A10001001000000100000013 /* HouseholdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000013 /* HouseholdView.swift */; };
+		A10001001000000100000014 /* HealthConnectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000014 /* HealthConnectView.swift */; };
+		A10001001000000100000015 /* GroceryConnectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000015 /* GroceryConnectView.swift */; };
+		A10001001000000100000016 /* PantryScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000016 /* PantryScanView.swift */; };
+		A10001001000000100000017 /* CookingStyleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000017 /* CookingStyleView.swift */; };
+		A10001001000000100000018 /* GoalsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000018 /* GoalsView.swift */; };
+		A10001001000000100000019 /* BudgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000019 /* BudgetView.swift */; };
+		A10001001000000100000020 /* DietaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000020 /* DietaryView.swift */; };
+		A10001001000000100000021 /* PlanPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000021 /* PlanPreviewView.swift */; };
+		A10001001000000100000022 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000022 /* DashboardView.swift */; };
+		A10001001000000100000023 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000023 /* MainTabView.swift */; };
+		A10001001000000100000024 /* WeekPlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000024 /* WeekPlanView.swift */; };
+		A10001001000000100000025 /* ApprovalBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000025 /* ApprovalBannerView.swift */; };
+		A10001001000000100000026 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000026 /* SettingsView.swift */; };
+		A10001001000000100000027 /* SourceBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000027 /* SourceBadge.swift */; };
+		A10001001000000100000028 /* CalorieRingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000028 /* CalorieRingView.swift */; };
+		A10001001000000100000029 /* BudgetProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000029 /* BudgetProgressView.swift */; };
+		A10001001000000100000030 /* MealCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000030 /* MealCard.swift */; };
+		A10001001000000100000031 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000031 /* Assets.xcassets */; };
+		A10001001000000100000032 /* SubscriptionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000034 /* SubscriptionManager.swift */; };
+		A10001001000000100000033 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000035 /* PaywallView.swift */; };
+		A10001001000000100000034 /* TrialBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000036 /* TrialBannerView.swift */; };
+		A10001001000000100000035 /* TrialEndView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000037 /* TrialEndView.swift */; };
+		A10001001000000100000036 /* APIModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000038 /* APIModels.swift */; };
+		A10001001000000100000037 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000039 /* APIClient.swift */; };
+		A10001001000000100000038 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000040 /* KeychainHelper.swift */; };
+		A10001001000000100000039 /* WebSocketClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000041 /* WebSocketClient.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A10003001000000100000001 /* NutritionAgent.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NutritionAgent.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10002001000000100000001 /* NutritionAgentApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionAgentApp.swift; sourceTree = "<group>"; };
+		A10002001000000100000002 /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
+		A10002001000000100000003 /* PantryItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryItem.swift; sourceTree = "<group>"; };
+		A10002001000000100000004 /* PlannedMeal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannedMeal.swift; sourceTree = "<group>"; };
+		A10002001000000100000005 /* GroceryItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroceryItem.swift; sourceTree = "<group>"; };
+		A10002001000000100000006 /* MealPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealPlan.swift; sourceTree = "<group>"; };
+		A10002001000000100000007 /* GroceryOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroceryOrder.swift; sourceTree = "<group>"; };
+		A10002001000000100000008 /* WeekStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekStatus.swift; sourceTree = "<group>"; };
+		A10002001000000100000009 /* MockDataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockDataService.swift; sourceTree = "<group>"; };
+		A10002001000000100000010 /* OnboardingState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingState.swift; sourceTree = "<group>"; };
+		A10002001000000100000011 /* OnboardingContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingContainerView.swift; sourceTree = "<group>"; };
+		A10002001000000100000012 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
+		A10002001000000100000013 /* HouseholdView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HouseholdView.swift; sourceTree = "<group>"; };
+		A10002001000000100000014 /* HealthConnectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthConnectView.swift; sourceTree = "<group>"; };
+		A10002001000000100000015 /* GroceryConnectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroceryConnectView.swift; sourceTree = "<group>"; };
+		A10002001000000100000016 /* PantryScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryScanView.swift; sourceTree = "<group>"; };
+		A10002001000000100000017 /* CookingStyleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingStyleView.swift; sourceTree = "<group>"; };
+		A10002001000000100000018 /* GoalsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoalsView.swift; sourceTree = "<group>"; };
+		A10002001000000100000019 /* BudgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetView.swift; sourceTree = "<group>"; };
+		A10002001000000100000020 /* DietaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DietaryView.swift; sourceTree = "<group>"; };
+		A10002001000000100000021 /* PlanPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanPreviewView.swift; sourceTree = "<group>"; };
+		A10002001000000100000022 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		A10002001000000100000023 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		A10002001000000100000024 /* WeekPlanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekPlanView.swift; sourceTree = "<group>"; };
+		A10002001000000100000025 /* ApprovalBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApprovalBannerView.swift; sourceTree = "<group>"; };
+		A10002001000000100000026 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		A10002001000000100000027 /* SourceBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceBadge.swift; sourceTree = "<group>"; };
+		A10002001000000100000028 /* CalorieRingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalorieRingView.swift; sourceTree = "<group>"; };
+		A10002001000000100000029 /* BudgetProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetProgressView.swift; sourceTree = "<group>"; };
+		A10002001000000100000030 /* MealCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealCard.swift; sourceTree = "<group>"; };
+		A10002001000000100000031 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A10002001000000100000032 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A10002001000000100000033 /* NutritionAgent.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NutritionAgent.entitlements; sourceTree = "<group>"; };
+		A10002001000000100000034 /* SubscriptionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionManager.swift; sourceTree = "<group>"; };
+		A10002001000000100000035 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
+		A10002001000000100000036 /* TrialBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialBannerView.swift; sourceTree = "<group>"; };
+		A10002001000000100000037 /* TrialEndView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialEndView.swift; sourceTree = "<group>"; };
+		A10002001000000100000038 /* APIModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIModels.swift; sourceTree = "<group>"; };
+		A10002001000000100000039 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		A10002001000000100000040 /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainHelper.swift; sourceTree = "<group>"; };
+		A10002001000000100000041 /* WebSocketClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebSocketClient.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A10004001000000100000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A10005001000000100000001 /* Root */ = {
+			isa = PBXGroup;
+			children = (
+				A10005001000000100000002 /* NutritionAgent */,
+				A10005001000000100000010 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A10005001000000100000010 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A10003001000000100000001 /* NutritionAgent.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A10005001000000100000002 /* NutritionAgent */ = {
+			isa = PBXGroup;
+			children = (
+				A10005001000000100000003 /* Sources */,
+				A10002001000000100000031 /* Assets.xcassets */,
+				A10002001000000100000032 /* Info.plist */,
+				A10002001000000100000033 /* NutritionAgent.entitlements */,
+			);
+			path = .;
+			sourceTree = "<group>";
+		};
+		A10005001000000100000003 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				A10005001000000100000004 /* App */,
+				A10005001000000100000005 /* Models */,
+				A10005001000000100000006 /* Services */,
+				A10005001000000100000007 /* Onboarding */,
+				A10005001000000100000008 /* Dashboard */,
+				A10005001000000100000009 /* Components */,
+				A10005001000000100000011 /* Paywall */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		A10005001000000100000004 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A10002001000000100000001 /* NutritionAgentApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		A10005001000000100000005 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A10002001000000100000002 /* UserProfile.swift */,
+				A10002001000000100000003 /* PantryItem.swift */,
+				A10002001000000100000004 /* PlannedMeal.swift */,
+				A10002001000000100000005 /* GroceryItem.swift */,
+				A10002001000000100000006 /* MealPlan.swift */,
+				A10002001000000100000007 /* GroceryOrder.swift */,
+				A10002001000000100000008 /* WeekStatus.swift */,
+				A10002001000000100000038 /* APIModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A10005001000000100000006 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				A10002001000000100000009 /* MockDataService.swift */,
+				A10002001000000100000010 /* OnboardingState.swift */,
+				A10002001000000100000034 /* SubscriptionManager.swift */,
+				A10002001000000100000039 /* APIClient.swift */,
+				A10002001000000100000040 /* KeychainHelper.swift */,
+				A10002001000000100000041 /* WebSocketClient.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		A10005001000000100000007 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				A10002001000000100000011 /* OnboardingContainerView.swift */,
+				A10002001000000100000012 /* WelcomeView.swift */,
+				A10002001000000100000013 /* HouseholdView.swift */,
+				A10002001000000100000014 /* HealthConnectView.swift */,
+				A10002001000000100000015 /* GroceryConnectView.swift */,
+				A10002001000000100000016 /* PantryScanView.swift */,
+				A10002001000000100000017 /* CookingStyleView.swift */,
+				A10002001000000100000018 /* GoalsView.swift */,
+				A10002001000000100000019 /* BudgetView.swift */,
+				A10002001000000100000020 /* DietaryView.swift */,
+				A10002001000000100000021 /* PlanPreviewView.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		A10005001000000100000008 /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				A10002001000000100000022 /* DashboardView.swift */,
+				A10002001000000100000023 /* MainTabView.swift */,
+				A10002001000000100000024 /* WeekPlanView.swift */,
+				A10002001000000100000025 /* ApprovalBannerView.swift */,
+				A10002001000000100000026 /* SettingsView.swift */,
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
+		A10005001000000100000009 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				A10002001000000100000027 /* SourceBadge.swift */,
+				A10002001000000100000028 /* CalorieRingView.swift */,
+				A10002001000000100000029 /* BudgetProgressView.swift */,
+				A10002001000000100000030 /* MealCard.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		A10005001000000100000011 /* Paywall */ = {
+			isa = PBXGroup;
+			children = (
+				A10002001000000100000035 /* PaywallView.swift */,
+				A10002001000000100000036 /* TrialBannerView.swift */,
+				A10002001000000100000037 /* TrialEndView.swift */,
+			);
+			path = Paywall;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A10006001000000100000001 /* NutritionAgent */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10008001000000100000001 /* Build configuration list for PBXNativeTarget "NutritionAgent" */;
+			buildPhases = (
+				A10007001000000100000001 /* Sources */,
+				A10004001000000100000001 /* Frameworks */,
+				A10007001000000100000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NutritionAgent;
+			productName = NutritionAgent;
+			productReference = A10003001000000100000001 /* NutritionAgent.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A10009001000000100000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					A10006001000000100000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = A10008001000000100000003 /* Build configuration list for PBXProject "NutritionAgent" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A10005001000000100000001 /* Root */;
+			productRefGroup = A10005001000000100000010 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A10006001000000100000001 /* NutritionAgent */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A10007001000000100000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10001001000000100000031 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A10007001000000100000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10001001000000100000001 /* NutritionAgentApp.swift in Sources */,
+				A10001001000000100000002 /* UserProfile.swift in Sources */,
+				A10001001000000100000003 /* PantryItem.swift in Sources */,
+				A10001001000000100000004 /* PlannedMeal.swift in Sources */,
+				A10001001000000100000005 /* GroceryItem.swift in Sources */,
+				A10001001000000100000006 /* MealPlan.swift in Sources */,
+				A10001001000000100000007 /* GroceryOrder.swift in Sources */,
+				A10001001000000100000008 /* WeekStatus.swift in Sources */,
+				A10001001000000100000009 /* MockDataService.swift in Sources */,
+				A10001001000000100000010 /* OnboardingState.swift in Sources */,
+				A10001001000000100000011 /* OnboardingContainerView.swift in Sources */,
+				A10001001000000100000012 /* WelcomeView.swift in Sources */,
+				A10001001000000100000013 /* HouseholdView.swift in Sources */,
+				A10001001000000100000014 /* HealthConnectView.swift in Sources */,
+				A10001001000000100000015 /* GroceryConnectView.swift in Sources */,
+				A10001001000000100000016 /* PantryScanView.swift in Sources */,
+				A10001001000000100000017 /* CookingStyleView.swift in Sources */,
+				A10001001000000100000018 /* GoalsView.swift in Sources */,
+				A10001001000000100000019 /* BudgetView.swift in Sources */,
+				A10001001000000100000020 /* DietaryView.swift in Sources */,
+				A10001001000000100000021 /* PlanPreviewView.swift in Sources */,
+				A10001001000000100000022 /* DashboardView.swift in Sources */,
+				A10001001000000100000023 /* MainTabView.swift in Sources */,
+				A10001001000000100000024 /* WeekPlanView.swift in Sources */,
+				A10001001000000100000025 /* ApprovalBannerView.swift in Sources */,
+				A10001001000000100000026 /* SettingsView.swift in Sources */,
+				A10001001000000100000027 /* SourceBadge.swift in Sources */,
+				A10001001000000100000028 /* CalorieRingView.swift in Sources */,
+				A10001001000000100000029 /* BudgetProgressView.swift in Sources */,
+				A10001001000000100000030 /* MealCard.swift in Sources */,
+				A10001001000000100000032 /* SubscriptionManager.swift in Sources */,
+				A10001001000000100000033 /* PaywallView.swift in Sources */,
+				A10001001000000100000034 /* TrialBannerView.swift in Sources */,
+				A10001001000000100000035 /* TrialEndView.swift in Sources */,
+				A10001001000000100000036 /* APIModels.swift in Sources */,
+				A10001001000000100000037 /* APIClient.swift in Sources */,
+				A10001001000000100000038 /* KeychainHelper.swift in Sources */,
+				A10001001000000100000039 /* WebSocketClient.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A10010001000000100000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A10010001000000100000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A10010001000000100000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = NutritionAgent.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = NO;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.NutritionAgent;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A10010001000000100000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = NutritionAgent.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = NO;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.NutritionAgent;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A10008001000000100000001 /* Build configuration list for PBXNativeTarget "NutritionAgent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10010001000000100000003 /* Debug */,
+				A10010001000000100000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10008001000000100000003 /* Build configuration list for PBXProject "NutritionAgent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10010001000000100000001 /* Debug */,
+				A10010001000000100000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A10009001000000100000001 /* Project object */;
+}

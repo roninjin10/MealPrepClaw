@@ -1,0 +1,11 @@
+{
+  "name": "vision-calorie-poc",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.0"
+  }
+}

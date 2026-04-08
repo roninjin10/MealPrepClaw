@@ -1,0 +1,126 @@
+# Generate Weekly Meal Plan Options
+
+You are a meal planning agent. Your job is to generate exactly 3 weekly meal plan options using different strategies, all satisfying a set of hard constraints.
+
+## Calorie and Macro Targets
+
+{props.targets}
+
+## Current Pantry
+
+{props.pantry}
+
+## Preferences
+
+{props.preferences}
+
+## Recipe Graph
+
+{props.recipe_graph}
+
+## Instructions
+
+Generate 3 distinct weekly meal plans, one for each strategy:
+
+### Strategy 1: `low_effort`
+
+Prioritize minimal cooking time and maximum use of prepared foods, ready-to-heat items, batch cooking, and simple assembly meals. Favor fewer unique recipes with more repetition and leftovers.
+
+### Strategy 2: `balanced`
+
+Balance cooking effort, variety, and nutrition. Mix batch-cooked meals with fresh preparations. Moderate variety across the week.
+
+### Strategy 3: `healthiest`
+
+Prioritize nutrient density, whole foods, and optimal macro distribution even if it requires more preparation. Maximize vegetable intake, lean proteins, and fiber.
+
+## Recipe Graph Pattern
+
+Follow the recipe graph to build meal dependencies:
+
+- **Batch meals** come first: large-volume dinners that produce leftovers (e.g., sheet pan chicken, big pot of chili).
+- **Reuse meals** follow: lunches or dinners that repurpose batch meal output (e.g., chicken salad from leftover roast chicken, chili bowls with different toppings).
+- Encode these dependencies explicitly in the plan.
+
+## Hard Constraints
+
+Every plan MUST satisfy ALL of the following. If a constraint cannot be met, reject the plan and regenerate.
+
+1. **Calories within plus or minus 10%** of each person's daily target across the week.
+2. **At least 2 batch dinners** that produce enough leftovers for at least 1 subsequent meal each.
+3. **At least 4 no-prep meals** across the week (leftovers, ready-to-eat, prepared foods, or simple assembly requiring no cooking).
+4. **Zero allergens** — exclude any ingredient listed in the allergens section of preferences.
+5. **Under budget** — total ingredient cost must not exceed the weekly grocery budget in preferences.
+6. **Use ALL ordered ingredients** — every item that will be ordered in the grocery cart must appear in at least one meal. No waste by design.
+7. **Produce leftovers** — batch meals must be sized to generate planned leftovers, not just single-serving.
+8. **Include no-prep buffer** — at least 1 day must have all meals requiring zero cooking, as a fallback for busy days.
+
+## Per-Meal Detail
+
+For each meal in each plan, include:
+
+- Meal slot (breakfast, lunch, dinner, snack)
+- Recipe name and brief description
+- Ingredients with quantities
+- Estimated prep and cook time
+- Per-serving nutrition (calories, protein, carbs, fat)
+- Number of servings and who it serves (person 1, person 2, or both)
+- Source dependency (if reuse meal, reference the batch meal it depends on)
+
+## Required Output
+
+```json
+{
+  "plans": [
+    {
+      "strategy": "<low_effort | balanced | healthiest>",
+      "weekly_summary": {
+        "total_calories_p1": "<int>",
+        "total_calories_p2": "<int>",
+        "total_cost_estimate": "<number>",
+        "batch_dinner_count": "<int>",
+        "no_prep_meal_count": "<int>",
+        "unique_recipes": "<int>",
+        "total_prep_minutes": "<int>"
+      },
+      "days": [
+        {
+          "day": "<string>",
+          "meals": [
+            {
+              "slot": "<breakfast | lunch | dinner | snack>",
+              "recipe_name": "<string>",
+              "description": "<string>",
+              "is_batch": "<boolean>",
+              "is_reuse": "<boolean>",
+              "reuse_source": "<string | null>",
+              "is_no_prep": "<boolean>",
+              "prep_minutes": "<int>",
+              "cook_minutes": "<int>",
+              "servings": "<int>",
+              "serves": ["<person_id>"],
+              "ingredients": [
+                { "name": "<string>", "quantity": "<number>", "unit": "<string>" }
+              ],
+              "per_serving_nutrition": {
+                "calories": "<int>",
+                "protein_g": "<number>",
+                "carbs_g": "<number>",
+                "fat_g": "<number>"
+              }
+            }
+          ]
+        }
+      ],
+      "constraint_check": {
+        "calories_in_range": "<boolean>",
+        "batch_dinners_met": "<boolean>",
+        "no_prep_met": "<boolean>",
+        "allergen_free": "<boolean>",
+        "under_budget": "<boolean>",
+        "all_ingredients_used": "<boolean>"
+      }
+    }
+  ]
+}
+```
