@@ -5,7 +5,7 @@
 import { Hono } from "hono";
 import { stmts } from "../db.ts";
 import { dbAll, dbGet } from "../db-utils.ts";
-import { safeJsonParse, withErrorHandling } from "../http.ts";
+import { ApiError, safeJsonParse, withErrorHandling } from "../http.ts";
 import { authMiddleware, type AuthUser } from "./auth.ts";
 
 type Env = { Variables: { user: AuthUser } };
@@ -28,9 +28,12 @@ interface OrderRow {
 const orders = new Hono<Env>();
 orders.use("*", authMiddleware);
 
-orders.get("/", withErrorHandling("orders.list", async (c) => {
+orders.get("/", withErrorHandling<Env>("orders.list", async (c) => {
   const user = c.get("user");
-  const limit = Math.min(Number(c.req.query("limit") ?? "20"), 100);
+  const requestedLimit = Number(c.req.query("limit") ?? "20");
+  const limit = Number.isFinite(requestedLimit) && requestedLimit > 0
+    ? Math.min(requestedLimit, 100)
+    : 20;
   const rows = dbAll(
     stmts.getOrders,
     "orders.list.getOrders",
@@ -58,9 +61,9 @@ orders.get("/", withErrorHandling("orders.list", async (c) => {
   });
 }));
 
-orders.get("/:id", withErrorHandling("orders.get", async (c) => {
+orders.get("/:id", withErrorHandling<Env>("orders.get", async (c) => {
   const user = c.get("user");
-  const orderId = c.req.param("id");
+  const orderId = c.req.param("id") ?? "";
   const row = dbGet(
     stmts.getOrderById,
     "orders.get.getOrderById",
@@ -69,12 +72,7 @@ orders.get("/:id", withErrorHandling("orders.get", async (c) => {
   ) as OrderRow | null;
 
   if (!row) {
-    return c.json({
-      error: {
-        code: "order_not_found",
-        message: "Order not found",
-      },
-    }, 404);
+    throw new ApiError(404, "order_not_found", "Order not found");
   }
 
   return c.json({

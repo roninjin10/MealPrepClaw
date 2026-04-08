@@ -97,7 +97,7 @@ function upsertProfile(userId: string, existing: ProfileRow | null, overrides: P
   );
 }
 
-profile.post("/", withErrorHandling("profile.create", async (c) => {
+profile.post("/", withErrorHandling<Env>("profile.create", async (c) => {
   const user = c.get("user");
   const data = await parseJsonBody(c, createProfileSchema);
 
@@ -116,7 +116,7 @@ profile.post("/", withErrorHandling("profile.create", async (c) => {
   return c.json({ status: "saved", user_id: user.user_id });
 }));
 
-profile.get("/", withErrorHandling("profile.get", async (c) => {
+profile.get("/", withErrorHandling<Env>("profile.get", async (c) => {
   const user = c.get("user");
   const row = getProfile(user.user_id);
 
@@ -150,7 +150,7 @@ profile.get("/", withErrorHandling("profile.get", async (c) => {
   });
 }));
 
-profile.put("/preferences", withErrorHandling("profile.updatePreferences", async (c) => {
+profile.put("/preferences", withErrorHandling<Env>("profile.updatePreferences", async (c) => {
   const user = c.get("user");
   const data = await parseJsonBody(c, preferencesUpdateSchema);
   const existing = getProfile(user.user_id);
@@ -167,7 +167,7 @@ profile.put("/preferences", withErrorHandling("profile.updatePreferences", async
   return c.json({ status: "updated", user_id: user.user_id });
 }));
 
-profile.put("/cooking-style", withErrorHandling("profile.updateCookingStyle", async (c) => {
+profile.put("/cooking-style", withErrorHandling<Env>("profile.updateCookingStyle", async (c) => {
   const user = c.get("user");
   const data = await parseJsonBody(c, cookingStyleSchema);
 
@@ -178,7 +178,7 @@ profile.put("/cooking-style", withErrorHandling("profile.updateCookingStyle", as
   return c.json({ status: "updated", cooking_style: data.cooking_style });
 }));
 
-profile.put("/goals", withErrorHandling("profile.updateGoals", async (c) => {
+profile.put("/goals", withErrorHandling<Env>("profile.updateGoals", async (c) => {
   const user = c.get("user");
   const data = await parseJsonBody(c, goalsSchema);
 
@@ -189,7 +189,7 @@ profile.put("/goals", withErrorHandling("profile.updateGoals", async (c) => {
   return c.json({ status: "updated", goals: data.goals });
 }));
 
-profile.put("/budget", withErrorHandling("profile.updateBudget", async (c) => {
+profile.put("/budget", withErrorHandling<Env>("profile.updateBudget", async (c) => {
   const user = c.get("user");
   const data = await parseJsonBody(c, budgetSchema);
 

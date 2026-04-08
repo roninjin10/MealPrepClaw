@@ -1,4 +1,5 @@
 const DEFAULT_CORS_ALLOWED_ORIGINS = [
+  "null",
   "capacitor://localhost",
   "http://localhost",
   "http://127.0.0.1",
@@ -25,7 +26,17 @@ export const SERVER_STARTED_AT = Date.now();
 
 export const PORT = parseIntegerEnv("PORT", 3000);
 export const DATA_DIR = process.env.DATA_DIR ?? "./data";
-export const TIMEZONE = process.env.TZ ?? "America/Los_Angeles";
+export const TIMEZONE = (() => {
+  const tz = process.env.TZ ?? "UTC";
+  try {
+    // Validate that the timezone is a recognized IANA timezone
+    Intl.DateTimeFormat(undefined, { timeZone: tz });
+    return tz;
+  } catch {
+    console.warn(`[config] Invalid TIMEZONE="${tz}", falling back to UTC`);
+    return "UTC";
+  }
+})();
 
 export const CORS_ALLOWED_ORIGINS = Array.from(
   new Set(

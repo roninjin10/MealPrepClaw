@@ -2,80 +2,165 @@ import SwiftUI
 
 struct MealCard: View {
     let meal: PlannedMeal
+    var onEaten: () -> Void = {}
+    var onSkip: () -> Void = {}
+
+    @State private var offset: CGFloat = 0
+    @State private var isEaten = false
+    @State private var isSkipped = false
 
     private var mealIcon: String {
+        let name = meal.name.lowercased()
+        if name.contains("chicken") { return "🍗" }
+        if name.contains("salad") || name.contains("bowl") { return "🥗" }
+        if name.contains("egg") || name.contains("breakfast") { return "🍳" }
+        if name.contains("smoothie") || name.contains("shake") { return "🥤" }
+        if name.contains("pasta") { return "🍝" }
+        if name.contains("fish") || name.contains("salmon") { return "🐟" }
+        if name.contains("beef") || name.contains("steak") { return "🥩" }
+        if name.contains("fruit") || name.contains("apple") { return "🍎" }
+        
         switch meal.slot.lowercased() {
-        case "breakfast": "sun.horizon.fill"
-        case "lunch": "sun.max.fill"
-        case "dinner": "moon.stars.fill"
-        case "snack": "leaf.fill"
-        default: "fork.knife"
+        case "breakfast": return "☀️"
+        case "lunch": return "🌤️"
+        case "dinner": return "🌙"
+        case "snack": return "🍏"
+        default: return "🍴"
         }
     }
 
     private var mealIconColor: Color {
         switch meal.slot.lowercased() {
-        case "breakfast": .orange
-        case "lunch": .yellow
-        case "dinner": .indigo
-        case "snack": .green
-        default: .gray
+        case "breakfast": return .orange
+        case "lunch": return .yellow
+        case "dinner": return .indigo
+        case "snack": return .green
+        default: return .gray
         }
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            // Meal type icon
-            Image(systemName: mealIcon)
-                .font(.title3)
-                .foregroundStyle(mealIconColor)
-                .frame(width: 40, height: 40)
-                .background(mealIconColor.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall))
+        ZStack {
+            // Background actions
+            HStack {
+                // Skip action (left side when swiping right)
+                ZStack {
+                    RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium)
+                        .fill(.red)
+                    Label("Skip", systemImage: "xmark")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .padding(.leading, 20)
+                }
+                .opacity(offset > 0 ? 1 : 0)
 
-            // Meal info
-            VStack(alignment: .leading, spacing: 4) {
-                Text(meal.name)
-                    .font(.headline)
-                    .fontWeight(.semibold)
-                    .lineLimit(1)
+                Spacer()
 
-                HStack(spacing: 8) {
-                    SourceBadge(source: meal.source)
+                // Eaten action (right side when swiping left)
+                ZStack {
+                    RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium)
+                        .fill(.green)
+                    Label("Eaten", systemImage: "checkmark")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .padding(.trailing, 20)
+                }
+                .opacity(offset < 0 ? 1 : 0)
+            }
 
-                    if meal.prepMinutes > 0 {
-                        HStack(spacing: 2) {
-                            Image(systemName: "clock")
-                                .font(.system(size: 10, weight: .semibold))
-                            Text("\(meal.prepMinutes)m")
-                                .font(.caption2.weight(.bold))
+            // Foreground card
+            HStack(spacing: 12) {
+                // Meal type icon
+                Text(mealIcon)
+                    .font(.system(size: 24))
+                    .frame(width: 44, height: 44)
+                    .background(mealIconColor.opacity(0.12))
+                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall))
+
+                // Meal info
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(meal.name)
+                        .font(.headline)
+                        .fontWeight(.semibold)
+                        .lineLimit(1)
+                        .strikethrough(isEaten)
+                        .opacity(isEaten || isSkipped ? 0.6 : 1.0)
+
+                    HStack(spacing: 8) {
+                        SourceBadge(source: meal.source)
+
+                        if meal.prepMinutes > 0 {
+                            HStack(spacing: 2) {
+                                Image(systemName: "clock")
+                                    .font(.system(size: 10, weight: .semibold))
+                                Text("\(meal.prepMinutes)m")
+                                    .font(.caption2.weight(.bold))
+                            }
+                            .foregroundStyle(.secondary)
                         }
-                        .foregroundStyle(.secondary)
                     }
                 }
-            }
 
-            Spacer()
+                Spacer()
 
-            // Calories
-            VStack(alignment: .trailing, spacing: 0) {
-                Text("\(meal.calories)")
-                    .font(.subheadline)
-                    .fontWeight(.bold)
-                    .foregroundStyle(.primary)
-                Text("cal")
-                    .font(.system(size: 10))
-                    .fontWeight(.bold)
-                    .foregroundStyle(.tertiary)
-                    .textCase(.uppercase)
+                // Calories
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text("\(meal.calories)")
+                        .font(.subheadline)
+                        .fontWeight(.bold)
+                        .foregroundStyle(isEaten ? .green : (isSkipped ? .secondary : .primary))
+                    Text("cal")
+                        .font(.system(size: 10))
+                        .fontWeight(.bold)
+                        .foregroundStyle(.tertiary)
+                        .textCase(.uppercase)
+                }
             }
+            .padding(14)
+            .background(Color(.secondarySystemGroupedBackground))
+            .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium))
+            .shadow(color: .black.opacity(AppTheme.shadowOpacity), radius: AppTheme.shadowRadius, y: 2)
+            .offset(x: offset)
+            .gesture(
+                DragGesture()
+                    .onChanged { gesture in
+                        offset = gesture.translation.width
+                    }
+                    .onEnded { _ in
+                        if offset > 80 {
+                            // Swiped right -> Skip
+                            handleSkip()
+                        } else if offset < -80 {
+                            // Swiped left -> Eaten
+                            handleEaten()
+                        } else {
+                            withAnimation(.spring()) {
+                                offset = 0
+                            }
+                        }
+                    }
+            )
         }
-        .padding(14)
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium))
-        .shadow(color: .black.opacity(AppTheme.shadowOpacity), radius: AppTheme.shadowRadius, y: 2)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Shows meal details and recipe")
+        .accessibilityHint("Swipe right to skip, left to mark as eaten")
+    }
+
+    private func handleEaten() {
+        Haptics.success()
+        withAnimation(.spring()) {
+            offset = -500
+            isEaten = true
+        }
+        onEaten()
+    }
+
+    private func handleSkip() {
+        Haptics.selection()
+        withAnimation(.spring()) {
+            offset = 500
+            isSkipped = true
+        }
+        onSkip()
     }
 }
 

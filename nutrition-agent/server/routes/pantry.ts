@@ -75,7 +75,7 @@ function getPantryItems(householdId: string): PantryRow[] {
   ) as PantryRow[];
 }
 
-pantry.get("/", withErrorHandling("pantry.list", async (c) => {
+pantry.get("/", withErrorHandling<Env>("pantry.list", async (c) => {
   const user = c.get("user");
   const items = getPantryItems(user.household_id).map((row) => ({
     id: row.id,
@@ -96,7 +96,7 @@ pantry.get("/", withErrorHandling("pantry.list", async (c) => {
   });
 }));
 
-pantry.post("/items", withErrorHandling("pantry.addItems", async (c) => {
+pantry.post("/items", withErrorHandling<Env>("pantry.addItems", async (c) => {
   const user = c.get("user");
   const { items } = await parseJsonBody(c, addItemSchema);
   const created: Array<{ id: string; item: string }> = [];
@@ -121,9 +121,9 @@ pantry.post("/items", withErrorHandling("pantry.addItems", async (c) => {
   return c.json({ status: "added", count: created.length, items: created }, 201);
 }));
 
-pantry.put("/items/:id", withErrorHandling("pantry.updateItem", async (c) => {
+pantry.put("/items/:id", withErrorHandling<Env>("pantry.updateItem", async (c) => {
   const user = c.get("user");
-  const itemId = c.req.param("id");
+  const itemId = c.req.param("id") ?? "";
   const updates = await parseJsonBody(c, updateItemSchema);
   const existing = getPantryItems(user.household_id).find((item) => item.id === itemId);
 
@@ -146,9 +146,9 @@ pantry.put("/items/:id", withErrorHandling("pantry.updateItem", async (c) => {
   return c.json({ status: "updated", id: itemId });
 }));
 
-pantry.delete("/items/:id", withErrorHandling("pantry.deleteItem", async (c) => {
+pantry.delete("/items/:id", withErrorHandling<Env>("pantry.deleteItem", async (c) => {
   const user = c.get("user");
-  const itemId = c.req.param("id");
+  const itemId = c.req.param("id") ?? "";
   const result = dbRun(
     stmts.deletePantryItem,
     "pantry.deleteItem.deletePantryItem",
@@ -163,7 +163,7 @@ pantry.delete("/items/:id", withErrorHandling("pantry.deleteItem", async (c) => 
   return c.json({ status: "deleted", id: itemId });
 }));
 
-pantry.post("/scan", withErrorHandling("pantry.scan", async (c) => {
+pantry.post("/scan", withErrorHandling<Env>("pantry.scan", async (c) => {
   const user = c.get("user");
   const { description } = await parseJsonBody(c, scanSchema);
   const apiKey = process.env.ANTHROPIC_API_KEY;

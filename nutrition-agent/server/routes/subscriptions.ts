@@ -219,7 +219,7 @@ subscriptions.post("/webhook", withErrorHandling("subscriptions.webhook", async 
   });
 }));
 
-subscriptions.post("/verify", authMiddleware, withErrorHandling("subscriptions.verify", async (c) => {
+subscriptions.post("/verify", authMiddleware, withErrorHandling<Env>("subscriptions.verify", async (c) => {
   const user = c.get("user");
   const { original_transaction_id, product_id, expires_at } = await parseJsonBody(c, verifySchema);
   const nowSql = new Date().toISOString().replace("T", " ").replace("Z", "");
@@ -250,7 +250,7 @@ subscriptions.post("/verify", authMiddleware, withErrorHandling("subscriptions.v
   });
 }));
 
-subscriptions.get("/status", authMiddleware, withErrorHandling("subscriptions.status", async (c) => {
+subscriptions.get("/status", authMiddleware, withErrorHandling<Env>("subscriptions.status", async (c) => {
   const user = c.get("user");
   return c.json(getSubscriptionStatus(user.household_id));
 }));

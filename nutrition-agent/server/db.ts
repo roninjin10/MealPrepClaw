@@ -158,6 +158,18 @@ function migrateAppDb(): void {
   `);
 
   appDb.exec(`
+    CREATE TABLE IF NOT EXISTS meal_logs (
+      id              TEXT PRIMARY KEY,
+      person_id       TEXT NOT NULL,
+      household_id    TEXT NOT NULL,
+      input_type      TEXT NOT NULL DEFAULT 'photo',
+      estimate_json   TEXT,
+      status          TEXT NOT NULL DEFAULT 'pending',
+      created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
+
+  appDb.exec(`
     CREATE TABLE IF NOT EXISTS meal_plans (
       id               TEXT PRIMARY KEY,
       household_id     TEXT NOT NULL REFERENCES households(id),

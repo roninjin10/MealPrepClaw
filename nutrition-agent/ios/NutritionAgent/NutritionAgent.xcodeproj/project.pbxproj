@@ -46,6 +46,15 @@
 		A10001001000000100000037 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000039 /* APIClient.swift */; };
 		A10001001000000100000038 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000040 /* KeychainHelper.swift */; };
 		A10001001000000100000039 /* WebSocketClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000041 /* WebSocketClient.swift */; };
+		A10001001000000100000040 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000042 /* Theme.swift */; };
+		A10001001000000100000041 /* SkeletonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000043 /* SkeletonView.swift */; };
+		A10001001000000100000042 /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000044 /* EmptyStateView.swift */; };
+		A10001001000000100000043 /* CustomRefreshControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000045 /* CustomRefreshControl.swift */; };
+		A10001001000000100000044 /* ApprovalFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000046 /* ApprovalFlowView.swift */; };
+		A10001001000000100000045 /* PantryEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000047 /* PantryEditorView.swift */; };
+		A10001001000000100000046 /* MealDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000048 /* MealDetailView.swift */; };
+		A10001001000000100000047 /* LogMealView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000049 /* LogMealView.swift */; };
+		A10001001000000100000048 /* MealLoggerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002001000000100000050 /* MealLoggerView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -91,6 +100,15 @@
 		A10002001000000100000039 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		A10002001000000100000040 /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainHelper.swift; sourceTree = "<group>"; };
 		A10002001000000100000041 /* WebSocketClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebSocketClient.swift; sourceTree = "<group>"; };
+		A10002001000000100000042 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A10002001000000100000043 /* SkeletonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkeletonView.swift; sourceTree = "<group>"; };
+		A10002001000000100000044 /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
+		A10002001000000100000045 /* CustomRefreshControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomRefreshControl.swift; sourceTree = "<group>"; };
+		A10002001000000100000046 /* ApprovalFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApprovalFlowView.swift; sourceTree = "<group>"; };
+		A10002001000000100000047 /* PantryEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryEditorView.swift; sourceTree = "<group>"; };
+		A10002001000000100000048 /* MealDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealDetailView.swift; sourceTree = "<group>"; };
+		A10002001000000100000049 /* LogMealView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogMealView.swift; sourceTree = "<group>"; };
+		A10002001000000100000050 /* MealLoggerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealLoggerView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -149,6 +167,7 @@
 			isa = PBXGroup;
 			children = (
 				A10002001000000100000001 /* NutritionAgentApp.swift */,
+				A10002001000000100000042 /* Theme.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -207,6 +226,11 @@
 				A10002001000000100000024 /* WeekPlanView.swift */,
 				A10002001000000100000025 /* ApprovalBannerView.swift */,
 				A10002001000000100000026 /* SettingsView.swift */,
+				A10002001000000100000046 /* ApprovalFlowView.swift */,
+				A10002001000000100000047 /* PantryEditorView.swift */,
+				A10002001000000100000048 /* MealDetailView.swift */,
+				A10002001000000100000049 /* LogMealView.swift */,
+				A10002001000000100000050 /* MealLoggerView.swift */,
 			);
 			path = Dashboard;
 			sourceTree = "<group>";
@@ -218,6 +242,9 @@
 				A10002001000000100000028 /* CalorieRingView.swift */,
 				A10002001000000100000029 /* BudgetProgressView.swift */,
 				A10002001000000100000030 /* MealCard.swift */,
+				A10002001000000100000043 /* SkeletonView.swift */,
+				A10002001000000100000044 /* EmptyStateView.swift */,
+				A10002001000000100000045 /* CustomRefreshControl.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -339,6 +366,15 @@
 				A10001001000000100000037 /* APIClient.swift in Sources */,
 				A10001001000000100000038 /* KeychainHelper.swift in Sources */,
 				A10001001000000100000039 /* WebSocketClient.swift in Sources */,
+				A10001001000000100000040 /* Theme.swift in Sources */,
+				A10001001000000100000041 /* SkeletonView.swift in Sources */,
+				A10001001000000100000042 /* EmptyStateView.swift in Sources */,
+				A10001001000000100000043 /* CustomRefreshControl.swift in Sources */,
+				A10001001000000100000044 /* ApprovalFlowView.swift in Sources */,
+				A10001001000000100000045 /* PantryEditorView.swift in Sources */,
+				A10001001000000100000046 /* MealDetailView.swift in Sources */,
+				A10001001000000100000047 /* LogMealView.swift in Sources */,
+				A10001001000000100000048 /* MealLoggerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

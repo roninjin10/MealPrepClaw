@@ -80,8 +80,13 @@ export async function startServer(): Promise<ServerHandle> {
   const ordersRoutes = (await import("../../server/routes/orders.ts")).default;
   const plansRoutes = (await import("../../server/routes/plans.ts")).default;
   const preferencesRoutes = (await import("../../server/routes/preferences.ts")).default;
+  const mealsRoutes = (await import("../../server/routes/meals.ts")).default;
   const subscriptionRoutes = (await import("../../server/routes/subscriptions.ts")).default;
+  const workflowRoutes = (await import("../../server/routes/workflows.ts")).default;
   const { requireSubscription } = await import("../../server/middleware/subscription.ts");
+  const { ApiError, withErrorHandling } = await import("../../server/http.ts");
+  const { copyFileSync, mkdirSync: mkdirSyncNode } = await import("node:fs");
+  type AuthUser = { user_id: string; household_id: string; user_name: string; email: string | null; role: string };
 
   const app = new Hono();
 
@@ -102,6 +107,7 @@ export async function startServer(): Promise<ServerHandle> {
   });
 
   // Subscription middleware for expensive routes (applied before route handlers)
+  app.post("/api/meals/log", authMiddleware, requireSubscription());
   app.post("/api/photos", authMiddleware, requireSubscription());
   app.post("/api/pantry/scan", authMiddleware, requireSubscription());
 
@@ -109,12 +115,45 @@ export async function startServer(): Promise<ServerHandle> {
   app.route("/api/auth", authRoutes);
   app.route("/api/profile", profileRoutes);
   app.route("/api/pantry", pantryRoutes);
+  app.route("/api/meals", mealsRoutes);
   app.route("/api/photos", photosRoutes);
   app.route("/api/health", healthRoutes);
   app.route("/api/orders", ordersRoutes);
   app.route("/api/plans", plansRoutes);
   app.route("/api/preferences", preferencesRoutes);
   app.route("/api/subscriptions", subscriptionRoutes);
+  app.route("/api/workflows", workflowRoutes);
+
+  // Admin backup endpoint (mirrors server/index.ts)
+  app.post("/api/admin/backup", authMiddleware, withErrorHandling("admin.backup", async (c) => {
+    const user = c.get("user") as AuthUser;
+    if (user.role !== "admin") {
+      throw new ApiError(403, "forbidden", "Admin role required");
+    }
+
+    const dataDir = process.env.DATA_DIR!;
+    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+    const backupDir = `${dataDir}/backups/${timestamp}`;
+    mkdirSyncNode(backupDir, { recursive: true });
+
+    const dbFiles = ["app.db", "health.db", "cache.db"];
+    const copied: string[] = [];
+
+    for (const file of dbFiles) {
+      try {
+        copyFileSync(`${dataDir}/${file}`, `${backupDir}/${file}`);
+        copied.push(file);
+      } catch {
+        // Database file may not exist yet — skip silently
+      }
+    }
+
+    return c.json({
+      backup_dir: backupDir,
+      timestamp,
+      files_copied: copied,
+    });
+  }));
 
   app.notFound((c) => c.json({ error: "Not found", path: c.req.path }, 404));
   app.onError((_err, c) => c.json({ error: "Internal server error" }, 500));

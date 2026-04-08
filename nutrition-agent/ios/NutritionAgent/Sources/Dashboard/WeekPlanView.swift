@@ -20,18 +20,32 @@ struct WeekPlanView: View {
 
                 // Meals list
                 ScrollView {
-                    VStack(spacing: 20) {
-                        ForEach(MockDataService.mealSlots, id: \.self) { slot in
-                            let slotMeals = mealsForSelectedDay.filter { $0.slot == slot }
-                            if !slotMeals.isEmpty {
+                    VStack(spacing: 24) {
+                        let slotsWithMeals = MockDataService.mealSlots.filter { slot in
+                            !mealsForSelectedDay.filter { $0.slot == slot }.isEmpty
+                        }
+                        
+                        if slotsWithMeals.isEmpty {
+                            EmptyStateView(
+                                icon: "calendar.badge.minus",
+                                title: "No meals for \(selectedDay)",
+                                message: "You haven't planned any meals for this day yet."
+                            )
+                            .padding(.top, 20)
+                            .transition(.opacity.combined(with: .scale(0.95)))
+                        } else {
+                            ForEach(slotsWithMeals, id: \.self) { slot in
+                                let slotMeals = mealsForSelectedDay.filter { $0.slot == slot }
                                 mealSlotSection(slot: slot, meals: slotMeals)
+                                    .transition(.move(edge: .bottom).combined(with: .opacity))
                             }
                         }
                     }
                     .padding(.horizontal)
-                    .padding(.top, 16)
-                    .padding(.bottom, 24)
+                    .padding(.top, 20)
+                    .padding(.bottom, 32)
                 }
+                .animation(.spring(response: 0.4, dampingFraction: 0.8), value: selectedDayIndex)
             }
             .navigationTitle("Week Plan")
             .background(Color(.systemGroupedBackground))
@@ -43,46 +57,60 @@ struct WeekPlanView: View {
     private var daySelector: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: 10) {
                     ForEach(0..<7, id: \.self) { index in
                         let isSelected = index == selectedDayIndex
                         let dayAbbrev = MockDataService.shortDays[index]
                         let isToday = index == 0 // Mock: Monday is "today"
 
                         Button {
-                            withAnimation(.easeInOut(duration: 0.2)) {
+                            Haptics.selection()
+                            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
                                 selectedDayIndex = index
                             }
                         } label: {
-                            VStack(spacing: 4) {
+                            VStack(spacing: 6) {
                                 Text(dayAbbrev)
-                                    .font(.caption)
-                                    .fontWeight(isSelected ? .bold : .medium)
+                                    .font(.system(.caption, design: .rounded))
+                                    .fontWeight(isSelected ? .bold : .semibold)
+                                    .foregroundStyle(isSelected ? .white : .secondary)
 
-                                if isToday {
-                                    Circle()
-                                        .fill(isSelected ? .white : .orange)
-                                        .frame(width: 5, height: 5)
-                                } else {
-                                    Circle()
-                                        .fill(.clear)
-                                        .frame(width: 5, height: 5)
-                                }
+                                // Heat map dot
+                                Circle()
+                                    .fill(calorieStatusColor(index))
+                                    .frame(width: 8, height: 8)
+                                    .overlay(
+                                        Circle()
+                                            .stroke(.white, lineWidth: isSelected ? 1.5 : 0)
+                                    )
+                                    .shadow(color: calorieStatusColor(index).opacity(0.3), radius: 2, y: 1)
                             }
-                            .frame(width: 48, height: 52)
-                            .background(isSelected ? Color.orange : Color(.tertiarySystemGroupedBackground))
-                            .foregroundStyle(isSelected ? .white : .primary)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .frame(width: 52, height: 64)
+                            .background(
+                                isSelected 
+                                    ? Color.onboardingAccent.gradient 
+                                    : Color(.secondarySystemGroupedBackground).gradient
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall))
+                            .shadow(color: isSelected ? Color.onboardingAccent.opacity(0.2) : .clear, radius: 4, y: 2)
+                            .scaleEffect(isSelected ? 1.08 : 1.0)
                         }
                         .id(index)
+                        .accessibilityLabel("\(MockDataService.daysOfWeek[index])")
+                        .accessibilityAddTraits(isSelected ? .isSelected : [])
                     }
                 }
                 .padding(.horizontal)
-                .padding(.vertical, 12)
+                .padding(.vertical, 16)
             }
             .background(Color(.secondarySystemGroupedBackground))
             .onAppear {
                 proxy.scrollTo(selectedDayIndex, anchor: .center)
+            }
+            .onChange(of: selectedDayIndex) { _, newValue in
+                withAnimation {
+                    proxy.scrollTo(newValue, anchor: .center)
+                }
             }
         }
     }
@@ -90,32 +118,35 @@ struct WeekPlanView: View {
     // MARK: - Meal Slot Section
 
     private func mealSlotSection(slot: String, meals: [PlannedMeal]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
                 Image(systemName: slotIcon(slot))
-                    .foregroundStyle(slotColor(slot))
-                Text(slot)
                     .font(.subheadline)
-                    .fontWeight(.semibold)
+                    .foregroundStyle(slotColor(slot))
+                Text(slot.uppercased())
+                    .font(.system(.caption, design: .rounded))
+                    .fontWeight(.bold)
+                    .tracking(0.5)
                     .foregroundStyle(.secondary)
             }
+            .padding(.leading, 4)
 
             ForEach(meals) { meal in
                 NavigationLink {
-                    MealDetailPlaceholder(meal: meal)
+                    MealDetailView(meal: meal)
                 } label: {
                     weekMealRow(meal)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(MealCardButtonStyle())
             }
         }
     }
 
     private func weekMealRow(_ meal: PlannedMeal) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(meal.name)
-                    .font(.body)
+                    .font(.system(.body, design: .rounded))
                     .fontWeight(.semibold)
                     .lineLimit(1)
 
@@ -123,11 +154,11 @@ struct WeekPlanView: View {
                     SourceBadge(source: meal.source)
 
                     if meal.prepMinutes > 0 {
-                        HStack(spacing: 2) {
+                        HStack(spacing: 3) {
                             Image(systemName: "clock")
-                                .font(.system(size: 10))
-                            Text("\(meal.prepMinutes) min")
-                                .font(.caption2)
+                                .font(.system(size: 10, weight: .bold))
+                            Text("\(meal.prepMinutes)m")
+                                .font(.caption2.weight(.bold))
                         }
                         .foregroundStyle(.secondary)
                     }
@@ -136,26 +167,35 @@ struct WeekPlanView: View {
 
             Spacer()
 
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: 0) {
                 Text("\(meal.calories)")
                     .font(.subheadline)
-                    .fontWeight(.medium)
+                    .fontWeight(.bold)
+                    .foregroundStyle(.primary)
                 Text("cal")
-                    .font(.caption2)
+                    .font(.system(size: 10))
+                    .fontWeight(.bold)
                     .foregroundStyle(.tertiary)
+                    .textCase(.uppercase)
             }
-            .foregroundStyle(.secondary)
 
             Image(systemName: "chevron.right")
-                .font(.caption)
+                .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(.quaternary)
         }
-        .padding(14)
+        .padding(16)
         .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium))
+        .shadow(color: .black.opacity(AppTheme.shadowOpacity), radius: AppTheme.shadowRadius, y: 2)
     }
 
     // MARK: - Helpers
+
+    private func calorieStatusColor(_ index: Int) -> Color {
+        // Mock statuses for heat map
+        let statuses: [Color] = [.green, .green, .yellow, .green, .red, .yellow, .green]
+        return statuses[index % statuses.count]
+    }
 
     private func slotIcon(_ slot: String) -> String {
         switch slot {

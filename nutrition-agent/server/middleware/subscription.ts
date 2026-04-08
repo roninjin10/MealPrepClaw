@@ -4,7 +4,7 @@
 
 import type { MiddlewareHandler } from "hono";
 import { getSubscriptionStatus } from "../db.ts";
-import { authMiddleware, type AuthUser } from "../routes/auth.ts";
+import { type AuthUser } from "../routes/auth.ts";
 
 type Env = {
   Variables: {
@@ -26,7 +26,6 @@ export function requireSubscription(): MiddlewareHandler<Env> {
 
     const subscription = getSubscriptionStatus(user.household_id);
     if (subscription.status === "active" || subscription.status === "trial") {
-      c.set("subscription", subscription);
       await next();
       return;
     }

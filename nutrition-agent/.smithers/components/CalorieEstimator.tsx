@@ -118,13 +118,13 @@ export function CalorieEstimator({
         output={clarificationSchema}
         agent={dialogAgents}
         depends={[`${idPrefix}:vision-analyze`]}
-        when={`$ref:${idPrefix}:vision-analyze.overall_confidence < 0.7`}
       >
         <EstimateCaloriesPrompt
           image_ref={image_ref}
           person_id={person_id}
           vision_result={`$ref:${idPrefix}:vision-analyze`}
           step="clarify"
+          instruction="Check the overall_confidence from the vision analysis. If confidence >= 0.7, return the existing items unchanged with an empty clarifying question. If confidence < 0.7, ask a clarifying question and revise the item estimates accordingly."
         />
       </Task>
 

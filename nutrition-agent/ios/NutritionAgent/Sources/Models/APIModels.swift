@@ -181,6 +181,69 @@ struct PhotoLogsResponse: Codable, Sendable {
     var logs: [PhotoLog]
 }
 
+// MARK: - Meal Log Response
+
+/// Response from POST /api/meals/log and POST /api/meals/log/:id/clarify.
+struct MealLogResponse: Codable, Sendable {
+    var mealLogId: String
+    var inputType: String?
+    var filename: String?
+    var status: String
+    var personId: String?
+    var estimate: CalorieEstimate
+    var pantryDeduction: PantryDeductionInfo?
+
+    enum CodingKeys: String, CodingKey {
+        case mealLogId = "meal_log_id"
+        case inputType = "input_type"
+        case filename
+        case status
+        case personId = "person_id"
+        case estimate
+        case pantryDeduction = "pantry_deduction"
+    }
+}
+
+struct PantryDeductionInfo: Codable, Sendable {
+    var deducted: Bool
+    var itemsDeducted: [DeductedItem]
+
+    enum CodingKeys: String, CodingKey {
+        case deducted
+        case itemsDeducted = "items_deducted"
+    }
+}
+
+struct DeductedItem: Codable, Sendable {
+    var name: String
+    var qty: Int
+    var unit: String
+}
+
+struct MealLogsListResponse: Codable, Sendable {
+    var count: Int
+    var logs: [MealLogEntry]
+}
+
+struct MealLogEntry: Codable, Sendable, Identifiable {
+    var id: String { mealLogId }
+    var mealLogId: String
+    var personId: String
+    var inputType: String
+    var status: String
+    var estimate: CalorieEstimate?
+    var createdAt: String
+
+    enum CodingKeys: String, CodingKey {
+        case mealLogId = "meal_log_id"
+        case personId = "person_id"
+        case inputType = "input_type"
+        case status
+        case estimate
+        case createdAt = "created_at"
+    }
+}
+
 // MARK: - Daily Health Summary
 
 /// Matches dailyHealthSchema from schemas/health-summary.ts.

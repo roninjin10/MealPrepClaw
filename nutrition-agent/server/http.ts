@@ -24,21 +24,26 @@ export class ApiError extends Error {
 }
 
 export function jsonError(
-  c: Context,
+  _c: Context,
   status: number,
   code: string,
   message: string,
   details?: unknown,
 ): Response {
-  return c.json(
-    {
+  return new Response(
+    JSON.stringify({
       error: {
         code,
         message,
         ...(details !== undefined ? { details } : {}),
       },
+    }),
+    {
+      status,
+      headers: {
+        "content-type": "application/json; charset=UTF-8",
+      },
     },
-    status,
   );
 }
 

@@ -9,6 +9,9 @@ struct DashboardView: View {
     @State private var isRefreshing = false
     @State private var showTrialEnd = false
     @State private var loadError: String?
+    @State private var showMealLogger = false
+    @State private var selectedApproval: PendingApprovalWS?
+    @State private var showApprovalFlow = false
 
     // Live data fetched from API, falling back to mock.
     @State private var livePlan: MealPlan?
@@ -24,18 +27,21 @@ struct DashboardView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
+            RefreshableScrollView(onRefresh: {
+                await refreshData()
+            }) {
+                VStack(spacing: 20) {
                     // Trial banner — shown when in trial and not dismissed
                     if subscriptionManager.subscriptionStatus == .trial,
                        !subscriptionManager.isTrialBannerDismissed {
                         TrialBannerView()
-                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .transition(.move(edge: .top).combined(with: .opacity).combined(with: .scale(0.9)))
                     }
 
                     // Connection status indicator
                     if apiClient.isAuthenticated && !webSocketClient.isConnected {
                         connectionBanner
+                            .transition(.move(edge: .top).combined(with: .opacity))
                     }
 
                     // Approval banners from WebSocket
@@ -43,28 +49,43 @@ struct DashboardView: View {
                         ForEach(currentApprovals) { approval in
                             ApprovalBannerView(
                                 approval: mapWSApproval(approval),
-                                onTap: { /* Navigate to approval flow */ },
+                                onTap: {
+                                    Haptics.impact(.medium)
+                                    selectedApproval = approval
+                                    showApprovalFlow = true
+                                },
                                 onDismiss: {
-                                    withAnimation(.easeOut(duration: 0.3)) {
+                                    Haptics.selection()
+                                    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
                                         showApproval = false
                                     }
                                 }
                             )
-                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .transition(.asymmetric(
+                                insertion: .move(edge: .top).combined(with: .opacity),
+                                removal: .move(edge: .leading).combined(with: .opacity)
+                            ))
                         }
 
-                        // Fallback: show mock approval if WebSocket has none and mock does
+                        // Fallback: show mock approval
                         if currentApprovals.isEmpty, let approval = dataService.pendingApproval {
                             ApprovalBannerView(
                                 approval: approval,
-                                onTap: { /* Navigate to approval flow */ },
+                                onTap: {
+                                    Haptics.impact(.medium)
+                                    showApprovalFlow = true
+                                },
                                 onDismiss: {
-                                    withAnimation(.easeOut(duration: 0.3)) {
+                                    Haptics.selection()
+                                    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
                                         showApproval = false
                                     }
                                 }
                             )
-                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .transition(.asymmetric(
+                                insertion: .move(edge: .top).combined(with: .opacity),
+                                removal: .move(edge: .leading).combined(with: .opacity)
+                            ))
                         }
                     }
 
@@ -73,28 +94,48 @@ struct DashboardView: View {
                         errorBanner(error)
                     }
 
-                    // This Week card
-                    thisWeekCard
+                    if !hasLoadedFromAPI && isRefreshing {
+                        DashboardSkeleton()
+                            .transition(.opacity)
+                    } else {
+                        // This Week card
+                        thisWeekCard
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
 
-                    // Calories ring
-                    caloriesCard
+                        // Calories ring
+                        caloriesCard
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
 
-                    // Today's Meals card
-                    todayMealsCard
+                        // Today's Meals card
+                        todayMealsCard
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
                 }
                 .padding(.horizontal)
-                .padding(.bottom, 80) // room for FAB
+                .padding(.bottom, 100)
             }
-            .refreshable {
-                await refreshData()
-            }
+            .animation(.spring(response: 0.5, dampingFraction: 0.85), value: hasLoadedFromAPI)
+            .animation(.spring(response: 0.5, dampingFraction: 0.85), value: currentApprovals.isEmpty)
             .navigationTitle("Today")
+            .background(Color(.systemGroupedBackground))
             .overlay(alignment: .bottomTrailing) {
                 logMealFAB
             }
         }
         .onChange(of: subscriptionManager.subscriptionStatus) { _, newValue in
             showTrialEnd = (newValue == .expired)
+        }
+        .sheet(isPresented: $showMealLogger) {
+            LogMealView()
+                .environment(apiClient)
+        }
+        .sheet(isPresented: $showApprovalFlow) {
+            ApprovalFlowView(
+                approval: selectedApproval,
+                mockApproval: selectedApproval == nil ? dataService.pendingApproval : nil
+            )
+            .environment(webSocketClient)
+            .environment(apiClient)
         }
         .fullScreenCover(isPresented: $showTrialEnd) {
             TrialEndView()
@@ -119,45 +160,52 @@ struct DashboardView: View {
 
         loadError = nil
         isRefreshing = true
-        defer { isRefreshing = false }
 
         // Fetch plan and orders in parallel
-        async let planResult = fetchPlan()
-        async let ordersResult = fetchOrders()
+        async let planResult: () = fetchPlan()
+        async let ordersResult: () = fetchOrders()
 
-        await planResult
-        await ordersResult
-        hasLoadedFromAPI = true
+        _ = await (planResult, ordersResult)
+
+        withAnimation(.spring()) {
+            isRefreshing = false
+            hasLoadedFromAPI = true
+        }
     }
 
     private func fetchPlan() async {
         do {
             let response = try await apiClient.getCurrentPlan()
-            // If the server returned a plan (not the "no_plan" status)
-            if response.planId != nil, let label = response.label, let strategy = response.strategy {
-                // Convert server meals to local PlannedMeal models if available
-                let meals = response.plan?.meals?.compactMap { serverMeal -> PlannedMeal? in
-                    guard let id = serverMeal.id,
-                          let slot = serverMeal.slot,
-                          let day = serverMeal.day,
-                          let name = serverMeal.name
-                    else { return nil }
-                    let source = mapMealSource(serverMeal.source)
+            if let planData = response.plan,
+               let mealsData = planData.meals {
+                let meals = mealsData.compactMap { meal -> PlannedMeal? in
+                    guard let id = meal.id,
+                          let slot = meal.slot,
+                          let day = meal.day,
+                          let name = meal.name,
+                          let calories = meal.calories else { return nil }
+                    let source: MealSource
+                    switch meal.source {
+                    case "batchCook": source = .batchCook
+                    case "reuseLeftover": source = .reuseLeftover
+                    case "noPrep": source = .noPrep
+                    case "readyToHeat": source = .readyToHeat
+                    default: source = .noPrep
+                    }
                     return PlannedMeal(
                         id: id,
                         slot: slot,
                         day: day,
                         name: name,
                         source: source,
-                        calories: serverMeal.calories ?? 0,
-                        prepMinutes: serverMeal.prepMinutes ?? 0
+                        calories: calories,
+                        prepMinutes: meal.prepMinutes ?? 0
                     )
-                } ?? []
-
-                livePlan = MealPlan(
-                    id: response.planId!,
-                    label: label,
-                    strategy: strategy,
+                }
+                let plan = MealPlan(
+                    id: response.planId ?? "api-plan",
+                    label: response.label ?? "Current Plan",
+                    strategy: response.strategy ?? "",
                     meals: meals,
                     batchCookCount: meals.filter { $0.source == .batchCook }.count,
                     noPrepCount: meals.filter { $0.source == .noPrep }.count,
@@ -166,37 +214,40 @@ struct DashboardView: View {
                     calorieAdherenceP1: 0,
                     calorieAdherenceP2: 0
                 )
+                await MainActor.run {
+                    livePlan = plan
+                }
             }
         } catch {
-            // Keep mock data on failure
-            loadError = "Could not load meal plan. Showing cached data."
+            await MainActor.run {
+                loadError = error.localizedDescription
+            }
         }
     }
 
     private func fetchOrders() async {
         do {
-            liveOrders = try await apiClient.getOrders()
+            let orders = try await apiClient.getOrders()
+            await MainActor.run {
+                liveOrders = orders
+            }
         } catch {
-            // Keep mock data on failure
+            await MainActor.run {
+                if loadError == nil {
+                    loadError = error.localizedDescription
+                }
+            }
         }
     }
 
-    private func mapMealSource(_ source: String?) -> MealSource {
-        switch source {
-        case "batch_cook", "batchCook": .batchCook
-        case "reuse_leftover", "reuseLeftover": .reuseLeftover
-        case "no_prep", "noPrep": .noPrep
-        case "ready_to_heat", "readyToHeat": .readyToHeat
-        default: .noPrep
-        }
-    }
+    // MARK: - Mapping
 
     private func mapWSApproval(_ ws: PendingApprovalWS) -> PendingApproval {
-        // Map WebSocket approval to the existing PendingApproval model
         let approvalType: ApprovalType
-        if ws.title.lowercased().contains("meal plan") || ws.title.lowercased().contains("plan") {
+        let titleLower = ws.title.lowercased()
+        if titleLower.contains("plan") || titleLower.contains("meal") {
             approvalType = .mealPlanChoice(count: 3)
-        } else if ws.title.lowercased().contains("order") || ws.title.lowercased().contains("grocery") {
+        } else if titleLower.contains("order") || titleLower.contains("checkout") || titleLower.contains("grocery") {
             approvalType = .groceryOrder(total: 0)
         } else {
             approvalType = .mealPlanChoice(count: 1)
@@ -207,93 +258,122 @@ struct DashboardView: View {
     // MARK: - Connection Banner
 
     private var connectionBanner: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "wifi.slash")
-                .font(.caption)
-            Text("Reconnecting to server...")
-                .font(.caption)
+        HStack(spacing: 10) {
+            ProgressView()
+                .tint(.orange)
+            Text("Reconnecting...")
+                .font(.system(.subheadline, design: .rounded))
+                .fontWeight(.medium)
+                .foregroundStyle(.secondary)
             Spacer()
         }
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(Color(.tertiarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium)
+                .fill(Color(.secondarySystemGroupedBackground))
+        )
+        .shadow(color: .black.opacity(AppTheme.shadowOpacity), radius: AppTheme.shadowRadius, y: 2)
     }
 
     // MARK: - Error Banner
 
+    @ViewBuilder
     private func errorBanner(_ message: String) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: "exclamationmark.triangle")
-                .font(.caption)
-                .foregroundStyle(.orange)
+        HStack(spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.red)
             Text(message)
-                .font(.caption)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .lineLimit(2)
             Spacer()
-            Button("Retry") {
+            Button {
                 Task { await refreshData() }
+            } label: {
+                Text("Retry")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(Capsule().fill(Color.onboardingAccent))
             }
-            .font(.caption)
-            .fontWeight(.semibold)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(Color.orange.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium)
+                .fill(Color(.secondarySystemGroupedBackground))
+        )
+        .shadow(color: .black.opacity(AppTheme.shadowOpacity), radius: AppTheme.shadowRadius, y: 2)
     }
 
     // MARK: - This Week Card
 
     private var thisWeekCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Image(systemName: "shippingbox.fill")
+                    .font(.title3)
                     .foregroundStyle(.brown)
+                    .frame(width: 32, height: 32)
+                    .background(.brown.opacity(0.12))
+                    .clipShape(Circle())
+
                 Text("This Week")
-                    .font(.headline)
+                    .font(.system(.headline, design: .rounded))
                 Spacer()
             }
 
             // Order status
             if let order = status.currentOrder {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     orderStatusIcon(order.status)
                     Text(orderStatusText(order))
                         .font(.subheadline)
+                        .fontWeight(.medium)
                         .foregroundStyle(.secondary)
                 }
+                .padding(.bottom, 2)
             }
 
             // Plan name
             if let plan = livePlan ?? status.currentPlan {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     Image(systemName: "fork.knife.circle.fill")
+                        .font(.system(size: 14))
                         .foregroundStyle(.orange)
                     Text(plan.label)
                         .font(.subheadline)
-                        .fontWeight(.medium)
+                        .fontWeight(.semibold)
                 }
             }
+
+            Divider().padding(.vertical, 4)
 
             // Budget
             BudgetProgressView(used: status.budgetUsed, total: status.budgetTotal)
         }
-        .padding(16)
+        .padding(18)
         .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadiusLarge))
+        .shadow(color: .black.opacity(AppTheme.shadowOpacity), radius: AppTheme.shadowRadius, y: 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Weekly status card")
     }
 
     // MARK: - Calories Card
 
     private var caloriesCard: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 16) {
             HStack {
                 Image(systemName: "flame.fill")
+                    .font(.title3)
                     .foregroundStyle(.orange)
+                    .frame(width: 32, height: 32)
+                    .background(.orange.opacity(0.12))
+                    .clipShape(Circle())
+
                 Text("Calories")
-                    .font(.headline)
+                    .font(.system(.headline, design: .rounded))
                 Spacer()
             }
 
@@ -301,63 +381,91 @@ struct DashboardView: View {
                 consumed: status.caloriesConsumed,
                 target: status.calorieTarget
             )
-            .frame(width: 140, height: 140)
+            .frame(width: 160, height: 160)
+            .padding(.vertical, 8)
         }
-        .padding(16)
+        .padding(18)
         .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadiusLarge))
+        .shadow(color: .black.opacity(AppTheme.shadowOpacity), radius: AppTheme.shadowRadius, y: 4)
     }
 
     // MARK: - Today's Meals Card
 
     private var todayMealsCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Image(systemName: "sun.max.fill")
+                    .font(.title3)
                     .foregroundStyle(.yellow)
+                    .frame(width: 32, height: 32)
+                    .background(.yellow.opacity(0.12))
+                    .clipShape(Circle())
+
                 Text("Today's Meals")
-                    .font(.headline)
+                    .font(.system(.headline, design: .rounded))
                 Spacer()
                 Text("\(status.todayMeals.reduce(0) { $0 + $1.calories }) cal total")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.tertiary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color(.systemGray6))
+                    .clipShape(Capsule())
             }
 
-            ForEach(status.todayMeals) { meal in
-                NavigationLink {
-                    MealDetailPlaceholder(meal: meal)
-                } label: {
-                    MealCard(meal: meal)
+            if status.todayMeals.isEmpty {
+                EmptyStateView(
+                    icon: "fork.knife.circle",
+                    title: "No meals planned",
+                    message: "Generate a plan for today to see your meals here."
+                )
+                .padding(.top, 4)
+            } else {
+                VStack(spacing: 10) {
+                    ForEach(status.todayMeals) { meal in
+                        NavigationLink {
+                            MealDetailView(meal: meal)
+                        } label: {
+                            MealCard(meal: meal)
+                        }
+                        .buttonStyle(MealCardButtonStyle())
+                    }
                 }
-                .buttonStyle(.plain)
             }
         }
-        .padding(16)
+        .padding(18)
         .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadiusLarge))
+        .shadow(color: .black.opacity(AppTheme.shadowOpacity), radius: AppTheme.shadowRadius, y: 4)
     }
 
     // MARK: - FAB
 
     private var logMealFAB: some View {
         Button {
-            // Open camera / meal logger
+            Haptics.impact(.medium)
+            showMealLogger = true
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Image(systemName: "camera.fill")
+                    .font(.system(size: 18, weight: .bold))
                 Text("Log a meal")
-                    .fontWeight(.semibold)
+                    .font(.system(.subheadline, design: .rounded))
+                    .fontWeight(.bold)
             }
-            .font(.subheadline)
             .foregroundStyle(.white)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
-            .background(Color.orange.gradient)
-            .clipShape(Capsule())
-            .shadow(color: .orange.opacity(0.4), radius: 8, y: 4)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+            .background(
+                Capsule()
+                    .fill(Color.onboardingAccent.gradient)
+                    .shadow(color: Color.onboardingAccent.opacity(0.4), radius: 10, y: 5)
+            )
         }
         .padding(.trailing, 20)
-        .padding(.bottom, 16)
+        .padding(.bottom, 20)
+        .accessibilityLabel("Log a meal with camera")
     }
 
     // MARK: - Helpers
@@ -386,41 +494,14 @@ struct DashboardView: View {
     }
 }
 
-// MARK: - Meal Detail Placeholder
+// MARK: - Button Styles
 
-struct MealDetailPlaceholder: View {
-    let meal: PlannedMeal
-
-    var body: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "fork.knife.circle")
-                .font(.system(size: 60))
-                .foregroundStyle(.secondary)
-
-            Text(meal.name)
-                .font(.title2)
-                .fontWeight(.bold)
-
-            SourceBadge(source: meal.source)
-
-            Text("\(meal.calories) calories")
-                .font(.title3)
-                .foregroundStyle(.secondary)
-
-            if meal.prepMinutes > 0 {
-                Label("\(meal.prepMinutes) min prep", systemImage: "clock")
-                    .foregroundStyle(.secondary)
-            }
-
-            Spacer()
-
-            Text("Full recipe detail coming soon")
-                .font(.subheadline)
-                .foregroundStyle(.tertiary)
-        }
-        .padding()
-        .navigationTitle(meal.slot)
-        .navigationBarTitleDisplayMode(.inline)
+struct MealCardButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
+            .opacity(configuration.isPressed ? 0.9 : 1.0)
+            .animation(.spring(response: 0.35, dampingFraction: 0.7), value: configuration.isPressed)
     }
 }
 

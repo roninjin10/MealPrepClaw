@@ -5,7 +5,7 @@
 import { Hono } from "hono";
 import { stmts } from "../db.ts";
 import { dbGet } from "../db-utils.ts";
-import { safeJsonParse, withErrorHandling } from "../http.ts";
+import { ApiError, safeJsonParse, withErrorHandling } from "../http.ts";
 import { authMiddleware, type AuthUser } from "./auth.ts";
 
 type Env = { Variables: { user: AuthUser } };
@@ -24,7 +24,7 @@ interface PlanRow {
 const plans = new Hono<Env>();
 plans.use("*", authMiddleware);
 
-plans.get("/current", withErrorHandling("plans.current", async (c) => {
+plans.get("/current", withErrorHandling<Env>("plans.current", async (c) => {
   const user = c.get("user");
   const row = dbGet(
     stmts.getCurrentPlan,
@@ -51,22 +51,17 @@ plans.get("/current", withErrorHandling("plans.current", async (c) => {
   });
 }));
 
-plans.get("/:id", withErrorHandling("plans.get", async (c) => {
+plans.get("/:id", withErrorHandling<Env>("plans.get", async (c) => {
   const user = c.get("user");
   const row = dbGet(
     stmts.getPlanById,
     "plans.get.getPlanById",
-    c.req.param("id"),
+    c.req.param("id") ?? "",
     user.household_id,
   ) as PlanRow | null;
 
   if (!row) {
-    return c.json({
-      error: {
-        code: "plan_not_found",
-        message: "Plan not found",
-      },
-    }, 404);
+    throw new ApiError(404, "plan_not_found", "Plan not found");
   }
 
   return c.json({

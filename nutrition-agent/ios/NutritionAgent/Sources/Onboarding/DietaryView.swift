@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct DietaryView: View {
-    var state: OnboardingState
+    @Bindable var state: OnboardingState
 
     @FocusState private var customFieldFocused: Bool
 
@@ -126,35 +126,43 @@ struct DietaryTagChip: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
+        Button(action: {
+            Haptics.selection()
+            action()
+        }) {
+            HStack(spacing: 8) {
                 Image(systemName: icon)
-                    .font(.system(size: 12))
+                    .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(isSelected ? Color.onboardingAccent : .secondary)
 
                 Text(label)
-                    .font(.subheadline)
+                    .font(.system(.subheadline, design: .rounded))
+                    .fontWeight(.bold)
                     .foregroundStyle(isSelected ? Color.onboardingText : .secondary)
 
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.system(size: 10, weight: .black))
                         .foregroundStyle(Color.onboardingAccent)
                         .transition(.scale.combined(with: .opacity))
                 }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
             .background(
                 Capsule()
                     .fill(isSelected ? Color.onboardingTagSelected : Color.onboardingTagBackground)
                     .overlay(
                         Capsule()
-                            .strokeBorder(isSelected ? Color.onboardingAccent.opacity(0.4) : Color.clear, lineWidth: 1)
+                            .strokeBorder(isSelected ? Color.onboardingAccent.opacity(0.3) : Color.clear, lineWidth: 1.5)
                     )
             )
+            .scaleEffect(isSelected ? 1.05 : 1.0)
+            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

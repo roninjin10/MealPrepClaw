@@ -123,99 +123,140 @@ struct PlanCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            // Header
-            HStack {
-                Text(plan.label)
-                    .font(.headline)
-                    .foregroundStyle(Color.onboardingText)
+        GeometryReader { geometry in
+            let minX = geometry.frame(in: .global).minX
+            let diff = minX - 24 // 24 is the horizontal padding
+            let parallax = diff / 10
 
-                Spacer()
+            VStack(alignment: .leading, spacing: 16) {
+                // Header
+                HStack {
+                    Text(plan.label)
+                        .font(.system(.headline, design: .rounded))
+                        .fontWeight(.bold)
+                        .foregroundStyle(Color.onboardingText)
+                        .offset(x: parallax * 0.5)
 
-                if isSelected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 22))
-                        .foregroundStyle(accentColor)
-                        .transition(.scale.combined(with: .opacity))
-                }
-            }
+                    Spacer()
 
-            Text(plan.strategy)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Divider()
-
-            // Key meals
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Highlights")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(accentColor)
-
-                ForEach(plan.meals.prefix(3)) { meal in
-                    HStack(spacing: 8) {
-                        Image(systemName: iconForSource(meal.source))
-                            .font(.system(size: 11))
-                            .foregroundStyle(accentColor)
-                            .frame(width: 16)
-
-                        Text(meal.name)
-                            .font(.caption)
-                            .foregroundStyle(Color.onboardingText)
-                            .lineLimit(1)
+                    if isSelected {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 26))
+                            .foregroundStyle(accentColor.gradient)
+                            .transition(.scale.combined(with: .opacity))
                     }
                 }
-            }
 
-            Divider()
+                Text(plan.strategy)
+                    .font(.system(.subheadline, design: .rounded))
+                    .fontWeight(.medium)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(2)
+                    .offset(x: parallax * 0.3)
 
-            // Stats row
-            HStack(spacing: 16) {
-                StatBadge(icon: "clock.fill", value: "\(String(format: "%.1f", plan.estimatedPrepHours))h", label: "prep")
-                StatBadge(icon: "dollarsign.circle.fill", value: "$\(Int(plan.estimatedCost))", label: "cost")
-                StatBadge(icon: "flame.fill", value: "\(Int(plan.calorieAdherenceP1 * 100))%", label: "cal fit")
-            }
+                Divider()
 
-            // Tap to see detail
-            Button(action: onTapDetail) {
-                Text("See full meal plan")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(accentColor)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .background(
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(accentColor.opacity(0.1))
-                    )
-            }
+                // Key meals
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("HIGHLIGHTS")
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .foregroundStyle(accentColor)
+                        .tracking(1.0)
+                        .offset(x: parallax * 0.2)
 
-            // Select button
-            Button(action: onSelect) {
-                Text(isSelected ? "Selected" : "Choose This Plan")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(isSelected ? accentColor : .white)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 44)
-                    .background(
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(isSelected ? accentColor.opacity(0.12) : accentColor)
-                    )
+                    ForEach(plan.meals.prefix(3)) { meal in
+                        HStack(spacing: 10) {
+                            Image(systemName: iconForSource(meal.source))
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(accentColor)
+                                .frame(width: 20, height: 20)
+                                .background(accentColor.opacity(0.12))
+                                .clipShape(Circle())
+
+                            Text(meal.name)
+                                .font(.system(.caption, design: .rounded))
+                                .fontWeight(.bold)
+                                .foregroundStyle(Color.onboardingText)
+                                .lineLimit(1)
+                        }
+                        .offset(x: parallax * 0.15)
+                    }
+                }
+
+                Divider()
+
+                // Stats row
+                HStack(spacing: 0) {
+                    StatBadge(icon: "clock.fill", value: "\(String(format: "%.1f", plan.estimatedPrepHours))h", label: "prep")
+                        .frame(maxWidth: .infinity)
+                    StatBadge(icon: "dollarsign.circle.fill", value: "$\(Int(plan.estimatedCost))", label: "cost")
+                        .frame(maxWidth: .infinity)
+                    StatBadge(icon: "flame.fill", value: "\(Int(plan.calorieAdherenceP1 * 100))%", label: "fit")
+                        .frame(maxWidth: .infinity)
+                }
+                .offset(x: parallax * 0.1)
+
+                // Tap to see detail
+                Button(action: {
+                    Haptics.selection()
+                    onTapDetail()
+                }) {
+                    Text("See full meal plan")
+                        .font(.system(.caption, design: .rounded))
+                        .fontWeight(.bold)
+                        .foregroundStyle(accentColor)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(accentColor.opacity(0.12))
+                        )
+                }
+
+                // Select button
+                Button(action: {
+                    Haptics.success()
+                    onSelect()
+                }) {
+                    Text(isSelected ? "Selected" : "Choose This Plan")
+                        .font(.system(.subheadline, design: .rounded))
+                        .fontWeight(.bold)
+                        .foregroundStyle(isSelected ? accentColor : .white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 48)
+                        .background(
+                            RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall)
+                                .fill(isSelected ? AnyShapeStyle(accentColor.opacity(0.12)) : AnyShapeStyle(accentColor.gradient))
+                        )
+                }
             }
+            .padding(20)
+            .background(
+                ZStack {
+                    RoundedRectangle(cornerRadius: AppTheme.cornerRadiusLarge)
+                        .fill(Color.onboardingCard)
+                        .shadow(color: .black.opacity(isSelected ? 0.2 : 0.08), radius: isSelected ? 20 : 10, y: isSelected ? 12 : 4)
+                    
+                    if isSelected {
+                        RoundedRectangle(cornerRadius: AppTheme.cornerRadiusLarge)
+                            .stroke(accentColor.opacity(0.5), lineWidth: 2)
+                            .blur(radius: 4)
+                        
+                        GlowEffect(color: accentColor)
+                    }
+                }
+            )
+            .scaleEffect(isSelected ? 1.05 : 1.0)
+            .rotation3DEffect(
+                .degrees(Double(-parallax / 5)),
+                axis: (x: 0, y: 1, z: 0)
+            )
+            .animation(.spring(response: 0.4, dampingFraction: 0.7), value: isSelected)
         }
-        .padding(18)
-        .frame(width: 280)
-        .background(
-            RoundedRectangle(cornerRadius: 20)
-                .fill(Color.onboardingCard)
-                .shadow(color: .black.opacity(isSelected ? 0.10 : 0.06), radius: isSelected ? 16 : 10, y: isSelected ? 6 : 3)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 20)
-                        .strokeBorder(isSelected ? accentColor : Color.clear, lineWidth: 2)
-                )
-        )
-        .scaleEffect(isSelected ? 1.02 : 1.0)
-        .animation(.spring(response: 0.35), value: isSelected)
+        .frame(width: 290, height: 420)
+        .accessibilityLabel("\(plan.label) meal plan")
+        .accessibilityValue(isSelected ? "Selected" : "")
     }
 
     private func iconForSource(_ source: MealSource) -> String {
@@ -228,24 +269,43 @@ struct PlanCard: View {
     }
 }
 
+struct GlowEffect: View {
+    let color: Color
+    @State private var opacity: Double = 0.3
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: AppTheme.cornerRadiusLarge)
+            .stroke(color, lineWidth: 4)
+            .blur(radius: 12)
+            .opacity(opacity)
+            .onAppear {
+                withAnimation(.easeInOut(duration: 2.0).repeatForever(autoreverses: true)) {
+                    opacity = 0.6
+                }
+            }
+    }
+}
+
 struct StatBadge: View {
     let icon: String
     let value: String
     let label: String
 
     var body: some View {
-        VStack(spacing: 2) {
-            HStack(spacing: 3) {
+        VStack(spacing: 4) {
+            HStack(spacing: 4) {
                 Image(systemName: icon)
-                    .font(.system(size: 10))
+                    .font(.system(size: 11, weight: .bold))
                 Text(value)
-                    .font(.caption.weight(.semibold))
+                    .font(.system(.caption, design: .rounded))
+                    .fontWeight(.bold)
             }
             .foregroundStyle(Color.onboardingText)
 
-            Text(label)
-                .font(.system(size: 9))
+            Text(label.uppercased())
+                .font(.system(size: 9, weight: .black, design: .rounded))
                 .foregroundStyle(.tertiary)
+                .tracking(0.5)
         }
     }
 }

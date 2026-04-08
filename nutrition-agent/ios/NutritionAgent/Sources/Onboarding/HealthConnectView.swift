@@ -138,22 +138,28 @@ struct HealthDataRow: View {
     let description: String
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
+        HStack(alignment: .top, spacing: 16) {
             Image(systemName: icon)
-                .font(.system(size: 18))
+                .font(.system(size: 20, weight: .bold))
                 .foregroundStyle(Color.onboardingAccent)
-                .frame(width: 28, height: 28)
+                .frame(width: 40, height: 40)
+                .background(Color.onboardingAccentLight)
+                .clipShape(Circle())
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(title)
-                    .font(.subheadline.weight(.medium))
+                    .font(.system(.subheadline, design: .rounded))
+                    .fontWeight(.bold)
                     .foregroundStyle(Color.onboardingText)
 
                 Text(description)
-                    .font(.caption)
+                    .font(.system(.caption, design: .rounded))
+                    .fontWeight(.medium)
                     .foregroundStyle(.secondary)
+                    .lineSpacing(2)
             }
         }
+        .accessibilityElement(children: .combine)
     }
 }
 

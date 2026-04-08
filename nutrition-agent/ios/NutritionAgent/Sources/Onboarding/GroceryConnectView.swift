@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct GroceryConnectView: View {
-    var state: OnboardingState
+    @Bindable var state: OnboardingState
 
     @State private var showConnected = false
 
@@ -180,18 +180,26 @@ struct DayChip: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button(action: {
+            Haptics.selection()
+            action()
+        }) {
             Text(label)
-                .font(.subheadline.weight(isSelected ? .bold : .medium))
+                .font(.system(.subheadline, design: .rounded))
+                .fontWeight(isSelected ? .bold : .semibold)
                 .foregroundStyle(isSelected ? .white : Color.onboardingText)
-                .frame(width: 48, height: 40)
+                .frame(width: 52, height: 44)
                 .background(
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(isSelected ? Color.onboardingAccent : Color.onboardingCard)
-                        .shadow(color: .black.opacity(isSelected ? 0 : 0.04), radius: 3, y: 1)
+                    RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall)
+                        .fill(isSelected ? Color.onboardingAccent.gradient : Color.onboardingCard.gradient)
+                        .shadow(color: isSelected ? Color.onboardingAccent.opacity(0.3) : .black.opacity(0.04), radius: isSelected ? 6 : 3, y: isSelected ? 3 : 1)
                 )
+                .scaleEffect(isSelected ? 1.05 : 1.0)
+                .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
@@ -205,33 +213,42 @@ struct TimeWindowCard: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button(action: {
+            Haptics.selection()
+            action()
+        }) {
             VStack(spacing: 8) {
                 Image(systemName: icon)
-                    .font(.system(size: 22))
+                    .font(.system(size: 24))
                     .foregroundStyle(isSelected ? Color.onboardingAccent : .secondary)
 
                 Text(label)
-                    .font(.subheadline.weight(.medium))
+                    .font(.system(.subheadline, design: .rounded))
+                    .fontWeight(.bold)
                     .foregroundStyle(Color.onboardingText)
 
                 Text(detail)
-                    .font(.caption)
+                    .font(.system(.caption, design: .rounded))
+                    .fontWeight(.semibold)
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
+            .padding(.vertical, 16)
             .background(
-                RoundedRectangle(cornerRadius: 14)
+                RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium)
                     .fill(Color.onboardingCard)
-                    .shadow(color: .black.opacity(0.05), radius: 6, y: 2)
+                    .shadow(color: .black.opacity(isSelected ? 0.08 : 0.05), radius: isSelected ? 10 : 6, y: isSelected ? 4 : 2)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 14)
+                        RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium)
                             .strokeBorder(isSelected ? Color.onboardingAccent : Color.clear, lineWidth: 2)
                     )
             )
+            .scaleEffect(isSelected ? 1.02 : 1.0)
+            .animation(.spring(response: 0.35, dampingFraction: 0.7), value: isSelected)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("\(label) time window, \(detail)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

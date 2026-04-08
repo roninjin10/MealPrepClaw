@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct GoalsView: View {
-    var state: OnboardingState
+    @Bindable var state: OnboardingState
 
     @FocusState private var isFocused: Bool
 
@@ -72,7 +72,7 @@ struct GoalsView: View {
 
                             Text("\(characterCount) characters")
                                 .font(.caption)
-                                .foregroundStyle(hasEnoughText ? Color.onboardingAccent : .tertiary)
+                                .foregroundStyle(hasEnoughText ? AnyShapeStyle(Color.onboardingAccent) : AnyShapeStyle(.tertiary))
                         }
                         .animation(.easeInOut(duration: 0.2), value: hasEnoughText)
                     }
@@ -141,17 +141,23 @@ struct GoalSuggestionChip: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button(action: {
+            Haptics.selection()
+            action()
+        }) {
             Text(text)
-                .font(.caption)
+                .font(.system(.caption, design: .rounded))
+                .fontWeight(.bold)
                 .foregroundStyle(Color.onboardingWarmGray)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
                 .background(
                     Capsule()
                         .fill(Color.onboardingTagBackground)
                 )
         }
+        .buttonStyle(OnboardingButtonStyle())
+        .accessibilityLabel("Suggestion: \(text)")
     }
 }
 

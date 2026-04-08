@@ -6,30 +6,58 @@ struct EmptyStateView: View {
     let message: String
     var actionLabel: String? = nil
     var action: (() -> Void)? = nil
+    
+    @State private var mascotOffset: CGFloat = 0
 
     var body: some View {
         VStack(spacing: 16) {
+            // Mascot illustration
             ZStack {
                 Circle()
                     .fill(Color.onboardingAccentLight)
-                    .frame(width: 80, height: 80)
-
-                Image(systemName: icon)
-                    .font(.system(size: 36))
-                    .foregroundStyle(Color.onboardingAccent)
+                    .frame(width: 100, height: 100)
+                
+                // Friendly mascot (apple with a face)
+                Text("🍎")
+                    .font(.system(size: 60))
+                    .offset(y: mascotOffset)
+                    .overlay(alignment: .bottom) {
+                        Text("⌣") // Smile
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundStyle(.black.opacity(0.6))
+                            .offset(y: -15)
+                    }
+                    .overlay(alignment: .center) {
+                        HStack(spacing: 16) {
+                            Circle().fill(.black.opacity(0.6)).frame(width: 4, height: 4)
+                            Circle().fill(.black.opacity(0.6)).frame(width: 4, height: 4)
+                        }
+                        .offset(y: -10)
+                    }
             }
             .padding(.bottom, 8)
+            .onAppear {
+                withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
+                    mascotOffset = -10
+                }
+            }
 
-            VStack(spacing: 6) {
-                Text(title)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
+            VStack(spacing: 8) {
+                HStack(spacing: 8) {
+                    Image(systemName: icon)
+                        .font(.headline)
+                        .foregroundStyle(Color.onboardingAccent)
+                    Text(title)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                }
 
                 Text(message)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
+                    .lineSpacing(4)
             }
 
             if let actionLabel, let action {

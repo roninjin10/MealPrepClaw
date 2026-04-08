@@ -167,11 +167,12 @@ struct TrialEndView: View {
         let isSelected = selectedPlan == option
 
         return Button {
+            Haptics.selection()
             withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
                 selectedPlan = option
             }
         } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: 16) {
                 // Radio indicator
                 ZStack {
                     Circle()
@@ -186,17 +187,18 @@ struct TrialEndView: View {
                     }
                 }
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
                         Text(title)
-                            .font(.headline)
+                            .font(.system(.headline, design: .rounded))
+                            .fontWeight(.bold)
                             .foregroundStyle(Color.onboardingText)
 
                         Text(badge)
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.system(size: 10, weight: .black, design: .rounded))
                             .foregroundStyle(badgeColor)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
                             .background(
                                 Capsule()
                                     .fill(badgeColor.opacity(0.12))
@@ -205,7 +207,8 @@ struct TrialEndView: View {
 
                     if let subtitle {
                         Text(subtitle)
-                            .font(.caption)
+                            .font(.system(.caption, design: .rounded))
+                            .fontWeight(.bold)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -214,26 +217,32 @@ struct TrialEndView: View {
 
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(price)
-                        .font(.title3.weight(.bold))
+                        .font(.system(.title3, design: .rounded))
+                        .fontWeight(.bold)
                         .foregroundStyle(Color.onboardingText)
                     Text(period)
-                        .font(.caption)
+                        .font(.system(.caption, design: .rounded))
+                        .fontWeight(.bold)
                         .foregroundStyle(.secondary)
+                        .textCase(.uppercase)
                 }
             }
-            .padding(16)
+            .padding(20)
             .background(
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium)
                     .fill(Color.onboardingCard)
-                    .shadow(color: .black.opacity(isSelected ? 0.08 : 0.04), radius: isSelected ? 10 : 6, y: isSelected ? 4 : 2)
+                    .shadow(color: .black.opacity(isSelected ? 0.1 : 0.05), radius: isSelected ? 12 : 8, y: isSelected ? 6 : 3)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 16)
+                        RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium)
                             .strokeBorder(isSelected ? Color.onboardingAccent : Color.clear, lineWidth: 2)
                     )
             )
-            .scaleEffect(isSelected ? 1.01 : 1.0)
+            .scaleEffect(isSelected ? 1.02 : 1.0)
+            .animation(.spring(response: 0.35, dampingFraction: 0.7), value: isSelected)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("\(title) plan, \(price) \(period)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     // MARK: - Subscribe Button

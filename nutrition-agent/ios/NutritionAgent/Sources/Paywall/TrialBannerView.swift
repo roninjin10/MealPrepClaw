@@ -37,18 +37,21 @@ struct TrialBannerView: View {
 
     var body: some View {
         Button {
+            Haptics.impact(.medium)
             showPaywall = true
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 16) {
                 // Clock icon
                 Image(systemName: isUrgent ? "exclamationmark.clock.fill" : "clock.fill")
-                    .font(.system(size: 18))
+                    .font(.system(size: 20))
                     .foregroundStyle(textColor)
                     .symbolRenderingMode(.hierarchical)
+                    .symbolEffect(.pulse, options: .repeating, value: isUrgent)
 
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 8) {
                     Text("\(daysRemaining) day\(daysRemaining == 1 ? "" : "s") left in free trial")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.system(.subheadline, design: .rounded))
+                        .fontWeight(.bold)
                         .foregroundStyle(textColor)
 
                     // Progress bar
@@ -56,47 +59,51 @@ struct TrialBannerView: View {
                         ZStack(alignment: .leading) {
                             RoundedRectangle(cornerRadius: 3)
                                 .fill(progressTrackColor)
-                                .frame(height: 5)
+                                .frame(height: 6)
 
                             RoundedRectangle(cornerRadius: 3)
-                                .fill(progressFillColor)
+                                .fill(progressFillColor.gradient)
                                 .frame(
                                     width: geometry.size.width * (1.0 - subscriptionManager.trialProgress),
-                                    height: 5
+                                    height: 6
                                 )
                         }
                     }
-                    .frame(height: 5)
+                    .frame(height: 6)
                 }
 
                 Spacer()
 
                 // Dismiss button
                 Button {
-                    withAnimation(.easeOut(duration: 0.3)) {
+                    Haptics.selection()
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
                         subscriptionManager.dismissTrialBanner()
                     }
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(textColor.opacity(0.6))
+                        .font(.system(size: 10, weight: .black))
+                        .foregroundStyle(textColor.opacity(0.8))
                         .frame(width: 28, height: 28)
-                        .background(textColor.opacity(0.1))
+                        .background(textColor.opacity(0.15))
                         .clipShape(Circle())
                 }
+                .accessibilityLabel("Dismiss trial banner")
             }
-            .padding(14)
+            .padding(16)
             .background(
-                RoundedRectangle(cornerRadius: 14)
-                    .fill(bannerBackground)
-                    .shadow(color: bannerBackground.opacity(0.3), radius: 6, y: 3)
+                RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium)
+                    .fill(bannerBackground.gradient)
+                    .shadow(color: bannerBackground.opacity(0.3), radius: 8, y: 4)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(OnboardingButtonStyle())
         .sheet(isPresented: $showPaywall) {
             PaywallView()
                 .environment(subscriptionManager)
         }
+        .accessibilityLabel("\(daysRemaining) days left in free trial")
+        .accessibilityHint("Tap to see subscription options")
     }
 }
 

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct PantryScanView: View {
-    var state: OnboardingState
+    @Bindable var state: OnboardingState
 
     @State private var isTyping = false
     @FocusState private var textFieldFocused: Bool
@@ -170,23 +170,29 @@ struct PantryItemChip: View {
     let onRemove: () -> Void
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             Text(item.name)
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .rounded))
+                .fontWeight(.bold)
                 .foregroundStyle(Color.onboardingText)
 
-            Button(action: onRemove) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(.secondary)
+            Button(action: {
+                Haptics.impact(.light)
+                onRemove()
+            }) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 14))
+                    .foregroundStyle(.secondary.opacity(0.6))
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
         .background(
             Capsule()
                 .fill(Color.onboardingTagBackground)
+                .shadow(color: .black.opacity(0.03), radius: 3, y: 1)
         )
+        .transition(.scale.combined(with: .opacity))
     }
 }
 

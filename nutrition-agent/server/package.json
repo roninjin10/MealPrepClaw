@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun run --watch server/index.ts",
-    "start": "bun run server/index.ts",
-    "build": "bun build --target=bun server/index.ts --outdir=dist",
+    "dev": "bun run --watch index.ts",
+    "start": "bun run index.ts",
+    "build": "bun build --target=bun index.ts --outdir=dist",
     "typecheck": "bunx tsc --noEmit"
   },
   "dependencies": {

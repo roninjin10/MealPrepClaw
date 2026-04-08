@@ -4,8 +4,10 @@
 
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { copyFileSync, mkdirSync } from "node:fs";
 import {
   CORS_ALLOWED_ORIGINS,
+  DATA_DIR,
   PORT,
   RATE_LIMIT_MAX_REQUESTS,
   RATE_LIMIT_WINDOW_MS,
@@ -13,22 +15,28 @@ import {
   SERVER_VERSION,
 } from "./config.ts";
 import { closeAll } from "./db.ts";
-import { handleError } from "./http.ts";
+import { ApiError, handleError, withErrorHandling } from "./http.ts";
 import { closeAllGatewayConnections, handleWsUpgrade, websocketHandlers } from "./gateway.ts";
 import { healthCheck, statusCheck } from "./health.ts";
 import { maxBodySize, rateLimiter, requestLogger, securityHeaders } from "./middleware/security.ts";
 import { requireSubscription } from "./middleware/subscription.ts";
 import { startCronScheduler, stopCronScheduler } from "./cron.ts";
 import { authMiddleware } from "./routes/auth.ts";
+import type { AuthUser } from "./routes/auth.ts";
 import authRoutes from "./routes/auth.ts";
 import healthRoutes from "./routes/health.ts";
 import ordersRoutes from "./routes/orders.ts";
 import pantryRoutes from "./routes/pantry.ts";
+import mealsRoutes from "./routes/meals.ts";
 import photosRoutes from "./routes/photos.ts";
 import plansRoutes from "./routes/plans.ts";
 import preferencesRoutes from "./routes/preferences.ts";
 import profileRoutes from "./routes/profile.ts";
 import subscriptionRoutes from "./routes/subscriptions.ts";
+import workflowRoutes from "./routes/workflows.ts";
+
+// Ensure photos directory exists at startup
+mkdirSync(`${DATA_DIR}/photos`, { recursive: true });
 
 const app = new Hono();
 
@@ -47,21 +55,55 @@ app.use("*", rateLimiter(RATE_LIMIT_MAX_REQUESTS, RATE_LIMIT_WINDOW_MS));
 app.use("*", maxBodySize());
 app.use("*", requestLogger());
 
-app.get("/health", healthCheck);
-app.get("/api/status", statusCheck);
+app.get("/health", withErrorHandling("healthCheck", healthCheck));
+app.get("/api/status", withErrorHandling("statusCheck", statusCheck));
 
+app.post("/api/meals/log", authMiddleware, requireSubscription());
 app.post("/api/photos", authMiddleware, requireSubscription());
 app.post("/api/pantry/scan", authMiddleware, requireSubscription());
 
 app.route("/api/auth", authRoutes);
 app.route("/api/profile", profileRoutes);
 app.route("/api/pantry", pantryRoutes);
+app.route("/api/meals", mealsRoutes);
 app.route("/api/photos", photosRoutes);
 app.route("/api/health", healthRoutes);
 app.route("/api/orders", ordersRoutes);
 app.route("/api/plans", plansRoutes);
 app.route("/api/preferences", preferencesRoutes);
 app.route("/api/subscriptions", subscriptionRoutes);
+app.route("/api/workflows", workflowRoutes);
+
+// ── SQLite backup ────────────────────────────────────────────────────
+
+app.post("/api/admin/backup", authMiddleware, withErrorHandling("admin.backup", async (c) => {
+  const user = c.get("user") as AuthUser;
+  if (user.role !== "admin") {
+    throw new ApiError(403, "forbidden", "Admin role required");
+  }
+
+  const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const backupDir = `${DATA_DIR}/backups/${timestamp}`;
+  mkdirSync(backupDir, { recursive: true });
+
+  const dbFiles = ["app.db", "health.db", "cache.db"];
+  const copied: string[] = [];
+
+  for (const file of dbFiles) {
+    try {
+      copyFileSync(`${DATA_DIR}/${file}`, `${backupDir}/${file}`);
+      copied.push(file);
+    } catch {
+      // Database file may not exist yet — skip silently
+    }
+  }
+
+  return c.json({
+    backup_dir: backupDir,
+    timestamp,
+    files_copied: copied,
+  });
+}));
 
 app.notFound((c) => {
   return c.json({

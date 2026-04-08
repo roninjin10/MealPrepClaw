@@ -114,7 +114,7 @@ health.post("/batch", withErrorHandling("health.batch", async (c) => {
 }));
 
 health.get("/:person_id/summary", withErrorHandling("health.summary", async (c) => {
-  const personId = c.req.param("person_id");
+  const personId = c.req.param("person_id") ?? "";
   const startDate = c.req.query("start");
   const endDate = c.req.query("end");
 

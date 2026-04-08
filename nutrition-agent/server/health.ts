@@ -6,7 +6,7 @@ import type { Context } from "hono";
 import { statSync } from "node:fs";
 import { DATA_DIR, SERVER_NAME, SERVER_STARTED_AT, SERVER_VERSION } from "./config.ts";
 import { dbGet } from "./db-utils.ts";
-import { getSubscriptionStats, stmts } from "./db.ts";
+import { appDb, getSubscriptionStats, stmts } from "./db.ts";
 import { getGatewayStats } from "./gateway.ts";
 
 function getDatabaseSizeBytes(): number {
@@ -24,12 +24,24 @@ function getDatabaseSizeBytes(): number {
 }
 
 export function healthCheck(c: Context): Response {
-  return c.json({
-    status: "ok",
-    server: SERVER_NAME,
-    version: SERVER_VERSION,
-    timestamp: new Date().toISOString(),
-  });
+  try {
+    appDb.prepare("SELECT 1").get();
+    return c.json({
+      status: "ok",
+      db: "connected",
+      server: SERVER_NAME,
+      version: SERVER_VERSION,
+      timestamp: new Date().toISOString(),
+    });
+  } catch {
+    return c.json({
+      status: "degraded",
+      db: "error",
+      server: SERVER_NAME,
+      version: SERVER_VERSION,
+      timestamp: new Date().toISOString(),
+    }, 503);
+  }
 }
 
 export function statusCheck(c: Context): Response {

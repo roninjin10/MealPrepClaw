@@ -7,7 +7,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { appDb, getSubscriptionStatus, startTrial, stmts } from "../db.ts";
 import { dbGet, dbRun } from "../db-utils.ts";
-import { ApiError, parseJsonBody, withErrorHandling } from "../http.ts";
+import { ApiError, jsonError, parseJsonBody, withErrorHandling } from "../http.ts";
 import { hashToken, tokenExpiresAt } from "../middleware/security.ts";
 
 export type AuthUser = {
@@ -91,22 +91,11 @@ export const authMiddleware: MiddlewareHandler<Env> = async (c, next) => {
     await next();
   } catch (error) {
     if (error instanceof ApiError) {
-      return c.json({
-        error: {
-          code: error.code,
-          message: error.message,
-          ...(error.details !== undefined ? { details: error.details } : {}),
-        },
-      }, error.status);
+      return jsonError(c, error.status, error.code, error.message, error.details);
     }
 
     console.error("[auth] authMiddleware:", error);
-    return c.json({
-      error: {
-        code: "internal_error",
-        message: "Internal server error",
-      },
-    }, 500);
+    return jsonError(c, 500, "internal_error", "Internal server error");
   }
 };
 

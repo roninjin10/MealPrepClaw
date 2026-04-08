@@ -9,7 +9,8 @@
 
 import { z } from "zod";
 import { stmts, healthDb, cacheDb } from "./db.ts";
-import { dailyHealthSchema, type DailyHealth } from "../schemas/health-summary.ts";
+import { dbAll, dbGet, dbRun } from "./db-utils.ts";
+import { dailyHealthSchema, type DailyHealth } from "./schemas/health-summary.ts";
 
 // ── Configuration ───────────────────────────────────────────────────
 
@@ -66,7 +67,9 @@ export async function healthReceiveDaily(args: {
 }): Promise<ToolResult> {
   try {
     const parsed = dailyHealthSchema.parse(args.summary);
-    stmts.upsertDailyHealth.run(
+    dbRun(
+      stmts.upsertDailyHealth,
+      "tools.healthReceiveDaily.upsertDailyHealth",
       parsed.person_id,
       parsed.date,
       parsed.active_kcal,
@@ -93,7 +96,12 @@ export async function healthGetDaily(args: {
   person_id: string;
   date: string;
 }): Promise<ToolResult> {
-  const row = stmts.getHealthDay.get(args.person_id, args.date) as HealthRow | null;
+  const row = dbGet(
+    stmts.getHealthDay,
+    "tools.healthGetDaily.getHealthDay",
+    args.person_id,
+    args.date,
+  ) as HealthRow | null;
   if (!row) {
     return textResult({ status: "not_found", person_id: args.person_id, date: args.date });
   }
@@ -106,7 +114,13 @@ export async function healthGetWeeklySummary(args: {
   period_start: string;
   period_end: string;
 }): Promise<ToolResult> {
-  const rows = stmts.getHealthRange.all(args.person_id, args.period_start, args.period_end) as HealthRow[];
+  const rows = dbAll(
+    stmts.getHealthRange,
+    "tools.healthGetWeeklySummary.getHealthRange",
+    args.person_id,
+    args.period_start,
+    args.period_end,
+  ) as HealthRow[];
   if (rows.length === 0) {
     return textResult({
       status: "no_data",
@@ -138,7 +152,10 @@ export async function healthGetWeeklySummary(args: {
 }
 
 export async function healthListPersons(): Promise<ToolResult> {
-  const rows = stmts.listHealthPersons.all() as Array<{
+  const rows = dbAll(
+    stmts.listHealthPersons,
+    "tools.healthListPersons.listHealthPersons",
+  ) as Array<{
     person_id: string;
     earliest_date: string;
     latest_date: string;
@@ -198,7 +215,12 @@ export async function instacartSearchProducts(args: {
 }): Promise<ToolResult> {
   const cacheKey = `search:${args.query.toLowerCase().trim()}:${args.store_name?.toLowerCase() ?? "any"}:${args.location ?? "any"}`;
 
-  const cached = getInstacartCache.get(cacheKey, CACHE_TTL_HOURS) as { response_json: string } | null;
+  const cached = dbGet(
+    getInstacartCache,
+    "tools.instacartSearchProducts.getInstacartCache",
+    cacheKey,
+    CACHE_TTL_HOURS,
+  ) as { response_json: string } | null;
   if (cached) {
     return textResult({ ...JSON.parse(cached.response_json), cached: true });
   }
@@ -227,7 +249,13 @@ export async function instacartSearchProducts(args: {
       })),
     };
 
-    setInstacartCache.run(cacheKey, args.query, JSON.stringify(result));
+    dbRun(
+      setInstacartCache,
+      "tools.instacartSearchProducts.setInstacartCache",
+      cacheKey,
+      args.query,
+      JSON.stringify(result),
+    );
     return textResult(result);
   } catch (err) {
     return textResult({ query: args.query, error: String(err), products: [] }, true);
@@ -269,7 +297,13 @@ export async function instacartBuildCartLink(args: {
       INSERT INTO instacart_cart_links (link_id, items_json, instacart_url)
       VALUES (?1, ?2, ?3)
     `);
-    insertLink.run(linkId, JSON.stringify(args.items), instacartUrl);
+    dbRun(
+      insertLink,
+      "tools.instacartBuildCartLink.insertLink",
+      linkId,
+      JSON.stringify(args.items),
+      instacartUrl,
+    );
 
     return textResult({
       link_id: linkId,
@@ -501,7 +535,12 @@ export async function visionUsdaSearch(args: {
   const pageSize = args.page_size ?? 5;
   const cacheKey = `search:${args.query.toLowerCase().trim()}:${args.data_type ?? "all"}:${pageSize}`;
 
-  const cached = getUsdaSearchCache.get(cacheKey, USDA_CACHE_TTL_HOURS) as { response_json: string } | null;
+  const cached = dbGet(
+    getUsdaSearchCache,
+    "tools.visionUsdaSearch.getUsdaSearchCache",
+    cacheKey,
+    USDA_CACHE_TTL_HOURS,
+  ) as { response_json: string } | null;
   if (cached) {
     return textResult(JSON.parse(cached.response_json));
   }
@@ -545,7 +584,13 @@ export async function visionUsdaSearch(args: {
       }),
     };
 
-    setUsdaSearchCache.run(cacheKey, args.query, JSON.stringify(result));
+    dbRun(
+      setUsdaSearchCache,
+      "tools.visionUsdaSearch.setUsdaSearchCache",
+      cacheKey,
+      args.query,
+      JSON.stringify(result),
+    );
     return textResult(result);
   } catch (err) {
     return textResult({ error: String(err), query: args.query }, true);
@@ -559,7 +604,12 @@ export async function visionUsdaFoodDetails(args: {
     return textResult({ error: "USDA_API_KEY not configured", fdc_id: args.fdc_id }, true);
   }
 
-  const cached = getUsdaFoodCache.get(args.fdc_id, USDA_CACHE_TTL_HOURS) as { response_json: string } | null;
+  const cached = dbGet(
+    getUsdaFoodCache,
+    "tools.visionUsdaFoodDetails.getUsdaFoodCache",
+    args.fdc_id,
+    USDA_CACHE_TTL_HOURS,
+  ) as { response_json: string } | null;
   if (cached) {
     return textResult(JSON.parse(cached.response_json));
   }
@@ -601,7 +651,12 @@ export async function visionUsdaFoodDetails(args: {
       })),
     };
 
-    setUsdaFoodCache.run(args.fdc_id, JSON.stringify(result));
+    dbRun(
+      setUsdaFoodCache,
+      "tools.visionUsdaFoodDetails.setUsdaFoodCache",
+      args.fdc_id,
+      JSON.stringify(result),
+    );
     return textResult(result);
   } catch (err) {
     return textResult({ error: String(err), fdc_id: args.fdc_id }, true);

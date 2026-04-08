@@ -62,6 +62,12 @@ enum AppTheme {
     
     static let shadowRadius: CGFloat = 8
     static let shadowOpacity: Double = 0.06
+    
+    static let premiumGradient = LinearGradient(
+        colors: [accent, Color(red: 0.45, green: 0.75, blue: 0.55)],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
 }
 
 // MARK: - Haptics

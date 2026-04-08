@@ -31,7 +31,7 @@ interface ClientData {
   householdId: string;
 }
 
-interface WorkflowRun {
+export interface WorkflowRun {
   id: string;
   workflow: string;
   status: "running" | "waiting_approval" | "completed" | "failed";

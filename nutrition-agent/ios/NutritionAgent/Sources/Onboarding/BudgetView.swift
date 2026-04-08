@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct BudgetView: View {
-    var state: OnboardingState
+    @Bindable var state: OnboardingState
 
     private var personCount: Int {
         max(state.householdMembers.count, 1)
@@ -34,36 +34,62 @@ struct BudgetView: View {
                     )
 
                     // Big number display
-                    VStack(spacing: 4) {
+                    VStack(spacing: 8) {
+                        ZStack {
+                            Circle()
+                                .fill(budgetTier.color.opacity(0.1))
+                                .frame(width: 120, height: 120)
+                                .scaleEffect(1.0 + CGFloat((state.weeklyBudget - 75) / 325) * 0.5)
+                            
+                            Text(budgetTier.illustration)
+                                .font(.system(size: 60))
+                                .transition(.scale.combined(with: .opacity))
+                                .id(budgetTier.illustration)
+                        }
+                        .padding(.bottom, 10)
+
                         Text("$\(Int(state.weeklyBudget))")
-                            .font(.system(size: 64, weight: .bold, design: .rounded))
-                            .foregroundStyle(Color.onboardingAccent)
+                            .font(.system(size: 72, weight: .bold, design: .rounded))
+                            .foregroundStyle(budgetTier.color.gradient)
                             .contentTransition(.numericText())
-                            .animation(.snappy, value: Int(state.weeklyBudget))
+                            .animation(.spring(response: 0.35, dampingFraction: 0.7), value: Int(state.weeklyBudget))
 
                         Text("per week")
-                            .font(.subheadline)
+                            .font(.system(.subheadline, design: .rounded))
+                            .fontWeight(.bold)
                             .foregroundStyle(.secondary)
+                            .textCase(.uppercase)
+                            .tracking(1.0)
                     }
                     .padding(.top, 8)
 
                     // Slider
-                    VStack(spacing: 8) {
+                    VStack(spacing: 12) {
                         Slider(
                             value: $state.weeklyBudget,
                             in: 75...400,
-                            step: 5
+                            step: 1
                         )
-                        .tint(Color.onboardingAccent)
+                        .tint(budgetTier.color)
                         .padding(.horizontal, 24)
+                        .onChange(of: state.weeklyBudget) { old, new in
+                            let snapped = round(new / 25.0) * 25.0
+                            let oldSnapped = round(old / 25.0) * 25.0
+                            
+                            if snapped != oldSnapped {
+                                Haptics.impact(.light)
+                            }
+                        }
+                        .accessibilityLabel("Weekly budget slider")
+                        .accessibilityValue("$\(Int(state.weeklyBudget)) per week")
 
                         HStack {
                             Text("$75")
-                                .font(.caption)
+                                .font(.system(.caption, design: .rounded).weight(.bold))
                                 .foregroundStyle(.tertiary)
                             Spacer()
                             Text("$400")
-                                .font(.caption)
+                                .font(.system(.caption, design: .rounded).weight(.bold))
                                 .foregroundStyle(.tertiary)
                         }
                         .padding(.horizontal, 24)
@@ -72,21 +98,22 @@ struct BudgetView: View {
                     // Contextual info card
                     VStack(spacing: 16) {
                         // Per person breakdown
-                        HStack(spacing: 12) {
+                        HStack(spacing: 14) {
                             Image(systemName: "person.fill")
-                                .font(.system(size: 16))
+                                .font(.system(size: 18))
                                 .foregroundStyle(Color.onboardingAccent)
-                                .frame(width: 28)
+                                .frame(width: 32, height: 32)
+                                .background(Color.onboardingAccentLight)
+                                .clipShape(Circle())
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("$\(String(format: "%.2f", perPersonPerDay))/person/day")
-                                    .font(.subheadline.weight(.medium))
+                                    .font(.system(.subheadline, design: .rounded).weight(.bold))
                                     .foregroundStyle(Color.onboardingText)
                                     .contentTransition(.numericText())
-                                    .animation(.snappy, value: Int(state.weeklyBudget))
 
                                 Text("for \(personCount) \(personCount == 1 ? "person" : "people")")
-                                    .font(.caption)
+                                    .font(.system(.caption, design: .rounded))
                                     .foregroundStyle(.secondary)
                             }
 
@@ -96,34 +123,37 @@ struct BudgetView: View {
                         Divider()
 
                         // What this covers
-                        HStack(spacing: 12) {
+                        HStack(spacing: 14) {
                             Image(systemName: budgetTier.icon)
-                                .font(.system(size: 16))
+                                .font(.system(size: 18))
                                 .foregroundStyle(budgetTier.color)
-                                .frame(width: 28)
+                                .frame(width: 32, height: 32)
+                                .background(budgetTier.color.opacity(0.12))
+                                .clipShape(Circle())
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(budgetTier.title)
-                                    .font(.subheadline.weight(.medium))
+                                    .font(.system(.subheadline, design: .rounded).weight(.bold))
                                     .foregroundStyle(Color.onboardingText)
 
                                 Text(budgetTier.description)
-                                    .font(.caption)
+                                    .font(.system(.caption, design: .rounded))
                                     .foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
+                                    .lineSpacing(2)
                             }
 
                             Spacer()
                         }
                     }
-                    .padding(18)
+                    .padding(20)
                     .background(
-                        RoundedRectangle(cornerRadius: 16)
+                        RoundedRectangle(cornerRadius: AppTheme.cornerRadiusLarge)
                             .fill(Color.onboardingCard)
-                            .shadow(color: .black.opacity(0.05), radius: 8, y: 2)
+                            .shadow(color: .black.opacity(0.06), radius: 10, y: 5)
                     )
                     .padding(.horizontal, 24)
-                    .animation(.easeInOut(duration: 0.25), value: budgetTier)
+                    .animation(.spring(response: 0.4, dampingFraction: 0.8), value: budgetTier)
 
                     Spacer(minLength: 100)
                 }
@@ -147,6 +177,15 @@ enum BudgetTier: Equatable {
     case moderate
     case comfortable
     case premium
+
+    var illustration: String {
+        switch self {
+        case .tight: return "🍜"
+        case .moderate: return "🥗"
+        case .comfortable: return "🥩"
+        case .premium: return "🦞"
+        }
+    }
 
     var icon: String {
         switch self {

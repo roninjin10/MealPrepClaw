@@ -85,65 +85,88 @@ struct CookingStyleCard: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 12) {
+        Button(action: {
+            Haptics.selection()
+            action()
+        }) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 14) {
                     Image(systemName: emoji)
                         .font(.system(size: 28))
                         .foregroundStyle(isSelected ? Color.onboardingAccent : .secondary)
-                        .frame(width: 40)
+                        .frame(width: 44, height: 44)
+                        .background(isSelected ? Color.onboardingAccentLight : Color(.systemGray6))
+                        .clipShape(Circle())
 
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text(title)
-                            .font(.headline)
+                            .font(.system(.headline, design: .rounded))
+                            .fontWeight(.bold)
                             .foregroundStyle(Color.onboardingText)
 
                         Text(description)
-                            .font(.subheadline)
+                            .font(.system(.subheadline, design: .rounded))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
+                            .lineSpacing(2)
                     }
 
                     Spacer()
 
                     if isSelected {
                         Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 24))
-                            .foregroundStyle(Color.onboardingAccent)
+                            .font(.system(size: 26))
+                            .foregroundStyle(Color.onboardingAccent.gradient)
                             .transition(.scale.combined(with: .opacity))
                     }
                 }
 
                 // Example day
                 if isSelected {
-                    Divider()
+                    VStack(alignment: .leading, spacing: 10) {
+                        Divider()
 
-                    HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "lightbulb.fill")
-                            .font(.system(size: 12))
-                            .foregroundStyle(.orange)
-                            .padding(.top, 2)
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: "lightbulb.fill")
+                                .font(.system(size: 14))
+                                .foregroundStyle(.orange)
+                                .padding(.top, 2)
 
-                        Text(exampleDay)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("A TYPICAL DAY")
+                                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                                    .foregroundStyle(.orange)
+                                    .tracking(0.5)
+                                
+                                Text(exampleDay)
+                                    .font(.system(.caption, design: .rounded))
+                                    .fontWeight(.medium)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .lineSpacing(2)
+                            }
+                        }
                     }
-                    .transition(.opacity.combined(with: .move(edge: .top)))
+                    .transition(.move(edge: .top).combined(with: .opacity))
                 }
             }
-            .padding(18)
+            .padding(20)
             .background(
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: AppTheme.cornerRadiusLarge)
                     .fill(Color.onboardingCard)
-                    .shadow(color: .black.opacity(0.05), radius: 8, y: 2)
+                    .shadow(color: .black.opacity(isSelected ? 0.08 : 0.04), radius: isSelected ? 12 : 8, y: isSelected ? 4 : 2)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 16)
+                        RoundedRectangle(cornerRadius: AppTheme.cornerRadiusLarge)
                             .strokeBorder(isSelected ? Color.onboardingAccent : Color.clear, lineWidth: 2)
                     )
             )
+            .scaleEffect(isSelected ? 1.02 : 1.0)
+            .animation(.spring(response: 0.35, dampingFraction: 0.7), value: isSelected)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("\(title) cooking style")
+        .accessibilityValue(isSelected ? "Selected" : "")
+        .accessibilityHint(description)
     }
 }
 

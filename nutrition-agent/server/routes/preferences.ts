@@ -51,7 +51,7 @@ function getPreferences(householdId: string): PreferencesRow | null {
   return dbGet(stmts.getPreferences, "preferences.getPreferences", householdId) as PreferencesRow | null;
 }
 
-preferences.get("/", withErrorHandling("preferences.get", async (c) => {
+preferences.get("/", withErrorHandling<Env>("preferences.get", async (c) => {
   const user = c.get("user");
   const row = getPreferences(user.household_id);
 
@@ -73,7 +73,7 @@ preferences.get("/", withErrorHandling("preferences.get", async (c) => {
   });
 }));
 
-preferences.put("/", withErrorHandling("preferences.update", async (c) => {
+preferences.put("/", withErrorHandling<Env>("preferences.update", async (c) => {
   const user = c.get("user");
   const updates = await parseJsonBody(c, updatePreferencesSchema);
   const existing = getPreferences(user.household_id);

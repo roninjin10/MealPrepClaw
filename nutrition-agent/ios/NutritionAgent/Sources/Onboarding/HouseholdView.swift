@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct HouseholdView: View {
-    var state: OnboardingState
+    @Bindable var state: OnboardingState
 
     @State private var showAddAnimation = false
 
@@ -20,17 +20,15 @@ struct HouseholdView: View {
 
                     // Household member cards
                     VStack(spacing: 12) {
-                        ForEach(Array(state.householdMembers.enumerated()), id: \.element.id) { index, member in
+                        ForEach($state.householdMembers) { $member in
+                            let index = state.householdMembers.firstIndex(where: { $0.id == member.id }) ?? 0
                             HouseholdMemberCard(
-                                member: Binding(
-                                    get: { state.householdMembers[index] },
-                                    set: { state.householdMembers[index] = $0 }
-                                ),
+                                member: $member,
                                 personNumber: index + 1,
                                 canRemove: index > 0,
                                 onRemove: {
                                     withAnimation(.spring(response: 0.3)) {
-                                        state.householdMembers.remove(at: index)
+                                        state.householdMembers.removeAll { $0.id == member.id }
                                     }
                                 }
                             )
@@ -95,25 +93,28 @@ struct HouseholdMemberCard: View {
     let onRemove: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 16) {
             // Avatar circle
             ZStack {
                 Circle()
                     .fill(Color.onboardingAccentLight)
-                    .frame(width: 44, height: 44)
+                    .frame(width: 48, height: 48)
 
                 Image(systemName: "person.fill")
-                    .font(.system(size: 18))
+                    .font(.system(size: 20))
                     .foregroundStyle(Color.onboardingAccent)
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Person \(personNumber)")
-                    .font(.caption)
+                    .font(.system(.caption, design: .rounded))
+                    .fontWeight(.bold)
                     .foregroundStyle(.secondary)
+                    .textCase(.uppercase)
+                    .tracking(0.5)
 
                 TextField("Name", text: $member.name)
-                    .font(.body.weight(.medium))
+                    .font(.system(.body, design: .rounded).weight(.bold))
                     .foregroundStyle(Color.onboardingText)
                     .textInputAutocapitalization(.words)
             }
@@ -121,18 +122,22 @@ struct HouseholdMemberCard: View {
             Spacer()
 
             if canRemove {
-                Button(action: onRemove) {
+                Button(action: {
+                    Haptics.impact(.light)
+                    onRemove()
+                }) {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 22))
-                        .foregroundStyle(.secondary.opacity(0.5))
+                        .font(.system(size: 24))
+                        .foregroundStyle(.secondary.opacity(0.4))
                 }
+                .accessibilityLabel("Remove person \(personNumber)")
             }
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: AppTheme.cornerRadiusMedium)
                 .fill(Color.onboardingCard)
-                .shadow(color: .black.opacity(0.05), radius: 8, y: 2)
+                .shadow(color: .black.opacity(0.05), radius: 8, y: 3)
         )
     }
 }

@@ -64,7 +64,13 @@ final class APIClient: @unchecked Sendable {
     private static let authTokenKey = "auth_token"
     private static let userIdKey = "auth_user_id"
     private static let householdIdKey = "auth_household_id"
+    #if targetEnvironment(simulator)
     private static let defaultBaseURL = URL(string: "http://localhost:3000")!
+    #else
+    // When running on a real device, use the local network IP or Railway URL
+    // Change this to your Railway URL once deployed (e.g. "https://nutrition-agent.up.railway.app")
+    private static let defaultBaseURL = URL(string: "http://10.0.0.22:3000")!
+    #endif
     private static let requestTimeout: TimeInterval = 30
     private static let maxRetries = 3
 
@@ -235,6 +241,66 @@ final class APIClient: @unchecked Sendable {
 
     func getPhotoLogs(limit: Int = 20) async throws -> [PhotoLog] {
         let response: PhotoLogsResponse = try await get("/api/photos?limit=\(limit)")
+        return response.logs
+    }
+
+    // MARK: - Meals
+
+    /// Log a meal by uploading a photo.
+    func logMealPhoto(_ imageData: Data, personId: String, context: String? = nil) async throws -> MealLogResponse {
+        guard let token = authToken else { throw APIError.notAuthenticated }
+
+        let url = baseURL.appendingPathComponent("/api/meals/log")
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+
+        let boundary = UUID().uuidString
+        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+
+        var body = Data()
+        body.appendMultipart(boundary: boundary, name: "photo", filename: "photo.jpg", mimeType: "image/jpeg", data: imageData)
+        body.appendMultipart(boundary: boundary, name: "person_id", value: personId)
+        if let context {
+            body.appendMultipart(boundary: boundary, name: "context", value: context)
+        }
+        body.append("--\(boundary)--\r\n".data(using: .utf8)!)
+        request.httpBody = body
+
+        let (data, response) = try await session.data(for: request)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw APIError.networkError(URLError(.badServerResponse))
+        }
+
+        guard (200...299).contains(httpResponse.statusCode) else {
+            let message = String(data: data, encoding: .utf8) ?? "Unknown error"
+            throw APIError.httpError(statusCode: httpResponse.statusCode, message: message)
+        }
+
+        return try decode(data)
+    }
+
+    /// Log a meal by text description.
+    func logMealDescription(_ description: String, personId: String, context: String? = nil) async throws -> MealLogResponse {
+        struct MealTextRequest: Codable {
+            var description: String
+            var person_id: String
+            var context: String?
+        }
+        let request = MealTextRequest(description: description, person_id: personId, context: context)
+        return try await post("/api/meals/log", body: request)
+    }
+
+    /// Answer a clarification question for a meal estimate.
+    func clarifyMeal(id: String, answer: String) async throws -> MealLogResponse {
+        struct ClarifyRequest: Codable { var answer: String }
+        return try await post("/api/meals/log/\(id)/clarify", body: ClarifyRequest(answer: answer))
+    }
+
+    /// Get recent meal logs.
+    func getMealLogs(limit: Int = 20) async throws -> [MealLogEntry] {
+        let response: MealLogsListResponse = try await get("/api/meals/log?limit=\(limit)")
         return response.logs
     }
 

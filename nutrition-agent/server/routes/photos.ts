@@ -40,7 +40,7 @@ function getFormStringValue(formData: FormData, key: string): string | undefined
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
-photos.post("/", withErrorHandling("photos.upload", async (c) => {
+photos.post("/", withErrorHandling<Env>("photos.upload", async (c) => {
   const user = c.get("user");
   const contentType = c.req.header("content-type") ?? "";
 
@@ -147,9 +147,12 @@ Return ONLY a JSON object with fields for is_food, source, items, total_calories
   }, 201);
 }));
 
-photos.get("/", withErrorHandling("photos.list", async (c) => {
+photos.get("/", withErrorHandling<Env>("photos.list", async (c) => {
   const user = c.get("user");
-  const limit = Math.min(Number(c.req.query("limit") ?? "20"), 100);
+  const requestedLimit = Number(c.req.query("limit") ?? "20");
+  const limit = Number.isFinite(requestedLimit) && requestedLimit > 0
+    ? Math.min(requestedLimit, 100)
+    : 20;
   const rows = dbAll(
     stmts.getPhotoLogs,
     "photos.list.getPhotoLogs",

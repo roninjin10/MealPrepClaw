@@ -7,6 +7,7 @@ import {
   CartBuilder,
   cartBuilderOutputSchema,
 } from "~/components/CartBuilder";
+import { householdPreferencesSchema } from "~/schemas/preferences";
 
 const assessmentSchema = z.object({
   status: z.enum(["on_track", "warning", "critical"]),
@@ -38,10 +39,13 @@ const onTrackSchema = z.object({
   message: z.string(),
 });
 
+const preferencesSchema = householdPreferencesSchema;
+
 const inputSchema = z.object({});
 
 const { Workflow, Task, smithers } = createSmithers({
   input: inputSchema,
+  loadPreferences: preferencesSchema,
   assess: assessmentSchema,
   reorder: cartBuilderOutputSchema,
   logOnTrack: onTrackSchema,
@@ -50,6 +54,12 @@ const { Workflow, Task, smithers } = createSmithers({
 export default smithers((ctx) => (
   <Workflow name="midweek-check">
     <Sequence>
+      {/* LOAD PREFERENCES — Load household preferences from memory */}
+      <Task id="load-preferences" output={preferencesSchema} agent={agents.planner}>
+        Load household preferences from memory. Include hard constraints (allergies, forbidden foods, budget),
+        soft preferences (cuisines, proteins, spice tolerance), convenience mix, and learned patterns.
+      </Task>
+
       {/* ASSESS — Check pantry vs remaining planned meals */}
       <Task id="assess" output={assessmentSchema} agent={agents.planner}>
         <AssessPrompt />
@@ -68,7 +78,7 @@ export default smithers((ctx) => (
               agents={agents.shopper}
               selected_plan={null}
               pantry={ctx.latest(assessmentSchema, "assess").pantry_gaps}
-              preferences={null}
+              preferences={ctx.latest(preferencesSchema, "load-preferences")}
             />
           </Task>
         }
