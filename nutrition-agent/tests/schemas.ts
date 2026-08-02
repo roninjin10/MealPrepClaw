@@ -2,7 +2,7 @@
  * Duplicated Zod schemas from .smithers/components/*.tsx for testing purposes.
  *
  * These schemas are extracted here to avoid importing the component files,
- * which depend on the smithers-orchestrator JSX runtime. In CI, a schema-drift
+ * which depend on the smthrs JSX runtime. In CI, a schema-drift
  * test should compare these against the source definitions.
  */
 

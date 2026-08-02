@@ -1,5 +1,5 @@
-/** @jsxImportSource smithers-orchestrator */
-import { Sequence, Task, type AgentLike } from "smithers-orchestrator";
+/** @jsxImportSource smthrs */
+import { Sequence, Task, type AgentLike } from "smthrs";
 import { z } from "zod";
 import BuildCartPrompt from "~/prompts/build-cart.mdx";
 import ReserveWindowPrompt from "~/prompts/reserve-window.mdx";
