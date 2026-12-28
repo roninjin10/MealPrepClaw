@@ -40,22 +40,20 @@ describe("estimateCalories", () => {
       expect(result.totalProtein_g).toBeGreaterThanOrEqual(0);
       expect(result.totalCarbs_g).toBeGreaterThanOrEqual(0);
       expect(result.totalFat_g).toBeGreaterThanOrEqual(0);
-
-      console.log("Calorie estimate result:", JSON.stringify(result, null, 2));
     },
     { timeout: 30_000 },
   );
 
-  test("skips gracefully when ANTHROPIC_API_KEY is not set", () => {
-    if (hasApiKey) {
-      console.log(
-        "ANTHROPIC_API_KEY is set — integration tests will run above.",
-      );
-    } else {
-      console.log(
-        "ANTHROPIC_API_KEY is not set — integration tests skipped. Set the env var to run them.",
-      );
-    }
-    expect(true).toBe(true);
+  test("rejects unsupported image types before trying to read the file", async () => {
+    await expect(
+      estimateCalories("photo.bmp", { apiKey: "offline" }),
+    ).rejects.toThrow("Unsupported image format: .bmp");
+  });
+
+  test("recognizes uppercase image extensions and reports a missing file", async () => {
+    const path = import.meta.path + ".PNG";
+    await expect(
+      estimateCalories(path, { apiKey: "offline" }),
+    ).rejects.toMatchObject({ code: "ENOENT", path });
   });
 });

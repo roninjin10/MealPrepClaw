@@ -24,13 +24,12 @@ console.log(result.foodItems);        // [{ name: "grilled chicken", ... }, ...]
 ## Running tests
 
 ```bash
-export ANTHROPIC_API_KEY=sk-...
 cd poc/vision-calorie
 bun install
 bun test
 ```
 
-If `ANTHROPIC_API_KEY` is not set, the integration test is skipped with a message.
+The local file validation tests run offline. Set `ANTHROPIC_API_KEY` to include the live image integration test.
 
 ## Types
 
