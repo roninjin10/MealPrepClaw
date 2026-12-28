@@ -1,5 +1,5 @@
-/** @jsxImportSource smithers-orchestrator */
-import { createSmithers, Sequence, Approval } from "smithers-orchestrator";
+/** @jsxImportSource smthrs */
+import { createSmithers, Sequence, Approval } from "smthrs";
 import { z } from "zod";
 import { agents } from "~/agents";
 import ComputeTargetsPrompt from "~/prompts/compute-targets.mdx";

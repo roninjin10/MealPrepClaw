@@ -1,5 +1,5 @@
-/** @jsxImportSource smithers-orchestrator */
-import { createSmithers, Sequence, Branch } from "smithers-orchestrator";
+/** @jsxImportSource smthrs */
+import { createSmithers, Sequence, Branch } from "smthrs";
 import { z } from "zod";
 import { agents } from "~/agents";
 import AssessPrompt from "~/prompts/assess-shortage.mdx";

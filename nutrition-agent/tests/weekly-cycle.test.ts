@@ -1,7 +1,7 @@
 /**
  * Integration tests for the weekly-cycle workflow.
  *
- * Since smithers-orchestrator's `runWorkflow` test runner is not available,
+ * Since smthrs's `runWorkflow` test runner is not available,
  * we test the component contracts, schema validation, tool chains, and
  * data flow between steps by simulating each stage with mock tool outputs.
  */

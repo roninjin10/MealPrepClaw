@@ -1,5 +1,5 @@
-/** @jsxImportSource smithers-orchestrator */
-import { Parallel, Task, type AgentLike } from "smithers-orchestrator";
+/** @jsxImportSource smthrs */
+import { Parallel, Task, type AgentLike } from "smthrs";
 import { z } from "zod";
 import CollectHealthPrompt from "~/prompts/collect-health.mdx";
 

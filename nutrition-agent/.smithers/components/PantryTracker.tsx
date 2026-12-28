@@ -1,5 +1,5 @@
-/** @jsxImportSource smithers-orchestrator */
-import { Task, type AgentLike } from "smithers-orchestrator";
+/** @jsxImportSource smthrs */
+import { Task, type AgentLike } from "smthrs";
 import { z } from "zod";
 import RefreshPantryPrompt from "~/prompts/refresh-pantry.mdx";
 

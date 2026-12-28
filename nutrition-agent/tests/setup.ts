@@ -1,7 +1,7 @@
 /**
  * Test setup: mock tool implementations that return realistic but deterministic data.
  *
- * Since smithers-orchestrator's `runWorkflow` test utilities may not be available,
+ * Since smthrs's `runWorkflow` test utilities may not be available,
  * we mock the MCP tool layer directly and test components by validating their
  * output schemas against deterministic fixture data.
  */

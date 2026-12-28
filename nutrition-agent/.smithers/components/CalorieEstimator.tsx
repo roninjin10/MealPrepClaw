@@ -1,5 +1,5 @@
-/** @jsxImportSource smithers-orchestrator */
-import { Sequence, Parallel, Task, type AgentLike } from "smithers-orchestrator";
+/** @jsxImportSource smthrs */
+import { Sequence, Parallel, Task, type AgentLike } from "smthrs";
 import { z } from "zod";
 import EstimateCaloriesPrompt from "~/prompts/estimate-calories.mdx";
 import NutritionLookupPrompt from "~/prompts/nutrition-lookup.mdx";

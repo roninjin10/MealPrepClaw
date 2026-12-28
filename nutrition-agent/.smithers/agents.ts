@@ -1,4 +1,4 @@
-import { AnthropicAgent, type AgentLike } from "smithers-orchestrator";
+import { AnthropicAgent, type AgentLike } from "smthrs";
 
 export const providers = {
   opus: new AnthropicAgent({ model: "claude-opus-4-6", temperature: 0.3 }),
