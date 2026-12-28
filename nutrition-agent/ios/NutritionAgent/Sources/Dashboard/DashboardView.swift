@@ -5,13 +5,12 @@ struct DashboardView: View {
     @Environment(APIClient.self) private var apiClient
     @Environment(WebSocketClient.self) private var webSocketClient
     @State private var dataService = MockDataService.shared
-    @State private var showApproval = true
+    @State private var dismissedApprovals: Set<PendingApprovalWS.ID> = []
     @State private var isRefreshing = false
     @State private var showTrialEnd = false
     @State private var loadError: String?
     @State private var showMealLogger = false
-    @State private var selectedApproval: PendingApprovalWS?
-    @State private var showApprovalFlow = false
+    @State private var selectedApproval: PendingApprovalWS.ID?
 
     // Live data fetched from API, falling back to mock.
     @State private var livePlan: MealPlan?
@@ -20,7 +19,6 @@ struct DashboardView: View {
 
     private var status: WeekStatus { dataService.weekStatus }
 
-    /// Pending approvals sourced from the WebSocket when connected, otherwise from mock.
     private var currentApprovals: [PendingApprovalWS] {
         webSocketClient.pendingApprovals
     }
@@ -45,48 +43,19 @@ struct DashboardView: View {
                     }
 
                     // Approval banners from WebSocket
-                    if showApproval {
-                        ForEach(currentApprovals) { approval in
-                            ApprovalBannerView(
-                                approval: mapWSApproval(approval),
-                                onTap: {
-                                    Haptics.impact(.medium)
-                                    selectedApproval = approval
-                                    showApprovalFlow = true
-                                },
-                                onDismiss: {
-                                    Haptics.selection()
-                                    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                                        showApproval = false
-                                    }
-                                }
-                            )
-                            .transition(.asymmetric(
-                                insertion: .move(edge: .top).combined(with: .opacity),
-                                removal: .move(edge: .leading).combined(with: .opacity)
-                            ))
-                        }
-
-                        // Fallback: show mock approval
-                        if currentApprovals.isEmpty, let approval = dataService.pendingApproval {
-                            ApprovalBannerView(
-                                approval: approval,
-                                onTap: {
-                                    Haptics.impact(.medium)
-                                    showApprovalFlow = true
-                                },
-                                onDismiss: {
-                                    Haptics.selection()
-                                    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                                        showApproval = false
-                                    }
-                                }
-                            )
-                            .transition(.asymmetric(
-                                insertion: .move(edge: .top).combined(with: .opacity),
-                                removal: .move(edge: .leading).combined(with: .opacity)
-                            ))
-                        }
+                    ForEach(currentApprovals.filter { !dismissedApprovals.contains($0.id) }) { approval in
+                        ApprovalBannerView(
+                            approval: approval,
+                            onTap: { selectedApproval = approval.id },
+                            onDismiss: {
+                                Haptics.selection()
+                                withAnimation { _ = dismissedApprovals.insert(approval.id) }
+                            }
+                        )
+                        .transition(.asymmetric(
+                            insertion: .move(edge: .top).combined(with: .opacity),
+                            removal: .move(edge: .leading).combined(with: .opacity)
+                        ))
                     }
 
                     // Error banner
@@ -129,13 +98,16 @@ struct DashboardView: View {
             LogMealView()
                 .environment(apiClient)
         }
-        .sheet(isPresented: $showApprovalFlow) {
-            ApprovalFlowView(
-                approval: selectedApproval,
-                mockApproval: selectedApproval == nil ? dataService.pendingApproval : nil
-            )
-            .environment(webSocketClient)
-            .environment(apiClient)
+        .sheet(item: $selectedApproval) { id in
+            ApprovalFlowView(approvalID: id)
+                .environment(webSocketClient)
+                .environment(apiClient)
+        }
+        .onChange(of: currentApprovals.map(\.id)) { _, ids in
+            dismissedApprovals.formIntersection(ids)
+            if let selectedApproval, !ids.contains(selectedApproval) {
+                self.selectedApproval = nil
+            }
         }
         .fullScreenCover(isPresented: $showTrialEnd) {
             TrialEndView()
@@ -238,21 +210,6 @@ struct DashboardView: View {
                 }
             }
         }
-    }
-
-    // MARK: - Mapping
-
-    private func mapWSApproval(_ ws: PendingApprovalWS) -> PendingApproval {
-        let approvalType: ApprovalType
-        let titleLower = ws.title.lowercased()
-        if titleLower.contains("plan") || titleLower.contains("meal") {
-            approvalType = .mealPlanChoice(count: 3)
-        } else if titleLower.contains("order") || titleLower.contains("checkout") || titleLower.contains("grocery") {
-            approvalType = .groceryOrder(total: 0)
-        } else {
-            approvalType = .mealPlanChoice(count: 1)
-        }
-        return PendingApproval(type: approvalType, timestamp: Date())
     }
 
     // MARK: - Connection Banner

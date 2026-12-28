@@ -463,18 +463,101 @@ struct SubscriptionVerifyResponse: Codable, Sendable {
 
 // MARK: - Pending Approval (WebSocket)
 
-struct PendingApprovalWS: Codable, Sendable, Identifiable {
-    var id: String { approvalId }
+struct ApprovalPlan: Codable, Sendable, Identifiable, Equatable {
+    struct Meal: Codable, Sendable, Equatable {
+        let meal_name: String
+        let calories: Double
+    }
+
+    let plan_id: String
+    let label: String
+    let strategy: String
+    let meals: [Meal]
+    let estimated_cost: Double
+    let estimated_prep_hours: Double
+    let calorie_adherence_p1: Double
+    var id: String { plan_id }
+}
+
+struct ApprovalOrder: Codable, Sendable, Equatable {
+    struct Item: Codable, Sendable, Equatable {
+        let name: String
+        let qty: Double
+        let unit: String
+        let estimated_price: Double
+    }
+
+    let order_id: String?
+    let items: [Item]
+    let estimated_total: Double
+}
+
+struct PendingApprovalWS: Codable, Sendable, Identifiable, Equatable {
+    struct ID: Hashable, Identifiable, Sendable, Decodable {
+        let runId: String
+        let approvalId: String
+        var id: Self { self }
+
+        enum CodingKeys: String, CodingKey {
+            case runId = "run_id"
+            case approvalId = "approval_id"
+        }
+    }
+
+    var id: ID { ID(runId: runId, approvalId: approvalId) }
     var runId: String
     var approvalId: String
     var title: String
     var summary: String
+    var plans: [ApprovalPlan]?
+    var order: ApprovalOrder?
 
     enum CodingKeys: String, CodingKey {
         case runId = "run_id"
         case approvalId = "approval_id"
-        case title
-        case summary
+        case title, summary, plans, order
+    }
+
+    var hasDetails: Bool {
+        if let plans, order == nil {
+            return !plans.isEmpty && Set(plans.map(\.id)).count == plans.count &&
+                plans.allSatisfy { !$0.id.isEmpty && !$0.label.isEmpty && $0.estimated_cost >= 0 }
+        }
+        if let order, plans == nil {
+            return !order.items.isEmpty && order.estimated_total >= 0 &&
+                order.items.allSatisfy { !$0.name.isEmpty && $0.qty > 0 && $0.estimated_price >= 0 }
+        }
+        return false
+    }
+
+    func decision(approved: Bool, selectedPlanId: String?) -> ApprovalDecision? {
+        guard hasDetails else { return nil }
+        var data: [String: AnyCodableValue]?
+        if let plans {
+            guard let selectedPlanId, plans.contains(where: { $0.id == selectedPlanId }) else { return nil }
+            data = ["selectedPlanId": .string(selectedPlanId)]
+        } else if let orderId = order?.order_id {
+            data = ["orderId": .string(orderId)]
+        }
+        return ApprovalDecision(runId: runId, approvalId: approvalId, approved: approved, data: data)
+    }
+}
+
+extension PendingApprovalWS {
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        runId = try fields.decode(String.self, forKey: .runId)
+        approvalId = try fields.decode(String.self, forKey: .approvalId)
+        title = try fields.decode(String.self, forKey: .title)
+        summary = try fields.decode(String.self, forKey: .summary)
+        do {
+            plans = try fields.decodeIfPresent([ApprovalPlan].self, forKey: .plans)
+            order = try fields.decodeIfPresent(ApprovalOrder.self, forKey: .order)
+        } catch {
+            // Keep the request available for retry without showing partial details.
+            plans = nil
+            order = nil
+        }
     }
 }
 

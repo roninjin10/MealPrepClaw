@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct PlanPreviewView: View {
+    @Environment(\.onboardingCompletion) private var onboardingCompletion
     var state: OnboardingState
 
     @State private var selectedPlan: MealPlan? = nil
@@ -71,9 +72,9 @@ struct PlanPreviewView: View {
                 Divider()
                 OnboardingPrimaryButton(
                     title: state.selectedPlanId != nil ? "Start Free Trial" : "Choose This Plan",
-                    isEnabled: state.selectedPlanId != nil
+                    isEnabled: state.canCompleteOnboarding
                 ) {
-                    state.completeOnboarding()
+                    state.completeOnboarding(onboardingCompletion)
                 }
                 .padding(.vertical, 16)
 

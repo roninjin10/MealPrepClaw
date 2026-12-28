@@ -5,54 +5,40 @@ struct ApprovalFlowView: View {
     @Environment(APIClient.self) private var apiClient
     @Environment(\.dismiss) private var dismiss
 
-    /// A live WebSocket approval, if present.
-    var approval: PendingApprovalWS?
-    /// A mock approval for fallback display.
-    var mockApproval: PendingApproval?
+    let approvalID: PendingApprovalWS.ID
+
+    private var approval: PendingApprovalWS? {
+        webSocketClient.pendingApprovals.first { $0.id == approvalID }
+    }
 
     @State private var selectedPlanId: String?
     @State private var isSubmitting = false
-    @State private var showSuccess = false
+    @State private var isLoading = false
     @State private var errorMessage: String?
-
-    // MARK: - Derived State
-
-    private var isPlanSelection: Bool {
-        if let mock = mockApproval {
-            if case .mealPlanChoice = mock.type { return true }
-            return false
-        }
-        if let ws = approval {
-            let t = ws.title.lowercased()
-            return t.contains("plan") || t.contains("meal")
-        }
-        return true
-    }
-
-    private var title: String {
-        approval?.title ?? (isPlanSelection ? "Choose Your Meal Plan" : "Review Your Order")
-    }
-
-    private var summary: String {
-        approval?.summary ?? (isPlanSelection ? "Pick one of the plans below to start your week." : "Review and confirm your grocery order.")
-    }
-
-    // MARK: - Body
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                if showSuccess {
-                    successView
-                        .transition(.scale.combined(with: .opacity))
-                } else if isPlanSelection {
-                    planSelectionContent
-                } else {
-                    checkoutConfirmationContent
+            Group {
+                if let approval {
+                    if approval.hasDetails, let plans = approval.plans {
+                        planSelectionContent(approval, plans: plans)
+                    } else if approval.hasDetails, let order = approval.order {
+                        checkoutConfirmationContent(approval, order: order)
+                    } else {
+                        ContentUnavailableView {
+                            Label("Details unavailable", systemImage: "exclamationmark.triangle")
+                        } description: {
+                            Text("You can review this request once the details are available.")
+                        } actions: {
+                            Button(isLoading ? "Loading…" : "Retry") {
+                                Task { await retry(approval) }
+                            }
+                            .disabled(isLoading)
+                        }
+                    }
                 }
             }
-            .animation(.spring(response: 0.5, dampingFraction: 0.85), value: showSuccess)
-            .navigationTitle(title)
+            .navigationTitle(approval?.title ?? "Review")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -69,25 +55,24 @@ struct ApprovalFlowView: View {
 
     // MARK: - Plan Selection
 
-    private var planSelectionContent: some View {
+    private func planSelectionContent(_ approval: PendingApprovalWS, plans: [ApprovalPlan]) -> some View {
         ScrollView {
             VStack(spacing: 20) {
-                Text(summary)
+                Text(approval.summary)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal)
                     .padding(.top, 8)
 
-                // Show 3 mock plan cards
-                ForEach(Array(OnboardingState.mockPlans.enumerated()), id: \.element.id) { index, plan in
+                ForEach(Array(plans.enumerated()), id: \.element.id) { index, plan in
                     approvalPlanCard(plan: plan, colorIndex: index)
                 }
 
                 // Confirm button
                 Button {
                     Haptics.impact(.medium)
-                    Task { await submitDecision(approved: true) }
+                    Task { await submitDecision(approval, approved: true) }
                 } label: {
                     HStack(spacing: 8) {
                         if isSubmitting {
@@ -105,14 +90,14 @@ struct ApprovalFlowView: View {
                             .fill(selectedPlanId != nil ? Color.onboardingAccent.gradient : Color.gray.gradient)
                     )
                 }
-                .disabled(selectedPlanId == nil || isSubmitting)
+                .disabled(!plans.contains { $0.id == selectedPlanId } || isSubmitting || isLoading)
                 .padding(.horizontal)
                 .padding(.bottom, 32)
             }
         }
     }
 
-    private func approvalPlanCard(plan: MealPlan, colorIndex: Int) -> some View {
+    private func approvalPlanCard(plan: ApprovalPlan, colorIndex: Int) -> some View {
         let isSelected = selectedPlanId == plan.id
         let accentColor: Color = switch colorIndex {
         case 0: Color.onboardingAccent
@@ -134,7 +119,7 @@ struct ApprovalFlowView: View {
                 }
             }
 
-            Text(plan.strategy)
+            Text(plan.strategy.replacingOccurrences(of: "_", with: " ").capitalized)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
@@ -142,26 +127,26 @@ struct ApprovalFlowView: View {
             Divider()
 
             HStack(spacing: 0) {
-                StatBadge(icon: "clock.fill", value: "\(String(format: "%.1f", plan.estimatedPrepHours))h", label: "prep")
+                StatBadge(icon: "clock.fill", value: "\(String(format: "%.1f", plan.estimated_prep_hours))h", label: "prep")
                     .frame(maxWidth: .infinity)
-                StatBadge(icon: "dollarsign.circle.fill", value: "$\(Int(plan.estimatedCost))", label: "cost")
+                StatBadge(icon: "dollarsign.circle.fill", value: "$\(String(format: "%.2f", plan.estimated_cost))", label: "cost")
                     .frame(maxWidth: .infinity)
-                StatBadge(icon: "flame.fill", value: "\(Int(plan.calorieAdherenceP1 * 100))%", label: "fit")
+                StatBadge(icon: "flame.fill", value: "\(String(format: "%.0f", plan.calorie_adherence_p1 * 100))%", label: "fit")
                     .frame(maxWidth: .infinity)
             }
 
             // Highlight meals
-            ForEach(plan.meals.prefix(3)) { meal in
+            ForEach(Array(plan.meals.prefix(3).enumerated()), id: \.offset) { _, meal in
                 HStack(spacing: 8) {
                     Image(systemName: "fork.knife")
                         .font(.caption)
                         .foregroundStyle(accentColor)
-                    Text(meal.name)
+                    Text(meal.meal_name)
                         .font(.caption)
                         .fontWeight(.medium)
                         .lineLimit(1)
                     Spacer()
-                    Text("\(meal.calories) cal")
+                    Text("\(meal.calories, specifier: "%.0f") cal")
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(.secondary)
                 }
@@ -192,15 +177,13 @@ struct ApprovalFlowView: View {
 
     // MARK: - Checkout Confirmation
 
-    private var checkoutConfirmationContent: some View {
-        let mockService = MockDataService.shared
-        let order = mockService.weekStatus.currentOrder
-        let items = order?.items ?? []
-        let total = order?.estimatedTotal ?? 0
+    private func checkoutConfirmationContent(_ approval: PendingApprovalWS, order: ApprovalOrder) -> some View {
+        let items = order.items
+        let total = order.estimated_total
 
         return ScrollView {
             VStack(spacing: 20) {
-                Text(summary)
+                Text(approval.summary)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -228,23 +211,23 @@ struct ApprovalFlowView: View {
                             .clipShape(Capsule())
                     }
 
-                    ForEach(items) { item in
+                    ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.name)
                                     .font(.subheadline)
                                     .fontWeight(.medium)
-                                Text("Qty: \(item.quantity)")
+                                Text("\(item.qty.formatted()) \(item.unit)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Text("$\(item.estimatedPrice, specifier: "%.2f")")
+                            Text("$\(item.estimated_price, specifier: "%.2f")")
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.green)
                         }
                         .padding(.vertical, 2)
-                        if item.id != items.last?.id {
+                        if index < items.count - 1 {
                             Divider()
                         }
                     }
@@ -266,26 +249,11 @@ struct ApprovalFlowView: View {
                 .shadow(color: .black.opacity(AppTheme.shadowOpacity), radius: AppTheme.shadowRadius, y: 4)
                 .padding(.horizontal)
 
-                // Instacart link placeholder
-                HStack(spacing: 8) {
-                    Image(systemName: "link")
-                        .foregroundStyle(.green)
-                    Text("Order will be placed via Instacart")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(14)
-                .background(
-                    RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall)
-                        .fill(Color(.secondarySystemGroupedBackground))
-                )
-                .padding(.horizontal)
-
                 // Confirm / Deny buttons
                 VStack(spacing: 12) {
                     Button {
                         Haptics.impact(.medium)
-                        Task { await submitDecision(approved: true) }
+                        Task { await submitDecision(approval, approved: true) }
                     } label: {
                         HStack(spacing: 8) {
                             if isSubmitting {
@@ -303,11 +271,11 @@ struct ApprovalFlowView: View {
                                 .fill(Color.onboardingAccent.gradient)
                         )
                     }
-                    .disabled(isSubmitting)
+                    .disabled(isSubmitting || isLoading)
 
                     Button {
                         Haptics.selection()
-                        Task { await submitDecision(approved: false) }
+                        Task { await submitDecision(approval, approved: false) }
                     } label: {
                         Text("Deny Order")
                             .font(.system(.subheadline, design: .rounded))
@@ -320,7 +288,7 @@ struct ApprovalFlowView: View {
                                     .fill(Color.red.opacity(0.1))
                             )
                     }
-                    .disabled(isSubmitting)
+                    .disabled(isSubmitting || isLoading)
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 32)
@@ -328,79 +296,30 @@ struct ApprovalFlowView: View {
         }
     }
 
-    // MARK: - Submit Decision
+    @MainActor
+    private func retry(_ request: PendingApprovalWS) async {
+        guard !isLoading else { return }
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            let pending = try await apiClient.getPendingApprovals()
+            webSocketClient.retryDetails(for: request, from: pending)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
 
-    private func submitDecision(approved: Bool) async {
+    @MainActor
+    private func submitDecision(_ request: PendingApprovalWS, approved: Bool) async {
+        guard !isSubmitting, !isLoading else { return }
         isSubmitting = true
         defer { isSubmitting = false }
-
-        if let ws = approval {
-            do {
-                var data: [String: AnyCodableValue]? = nil
-                if let planId = selectedPlanId {
-                    data = ["selectedPlanId": .string(planId)]
-                }
-                try await webSocketClient.decideApproval(
-                    runId: ws.runId,
-                    approvalId: ws.approvalId,
-                    approved: approved,
-                    data: data
-                )
-                Haptics.success()
-                withAnimation {
-                    showSuccess = true
-                }
-                try? await Task.sleep(for: .seconds(1.5))
-                dismiss()
-            } catch {
-                errorMessage = error.localizedDescription
-            }
-        } else {
-            // Mock path: just show success
+        do {
+            try await webSocketClient.decideApproval(request, approved: approved, selectedPlanId: selectedPlanId)
             Haptics.success()
-            withAnimation {
-                showSuccess = true
-            }
-            try? await Task.sleep(for: .seconds(1.5))
-            dismiss()
+            // Removing this request from the live queue closes its sheet.
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
-
-    // MARK: - Success View
-
-    private var successView: some View {
-        VStack(spacing: 24) {
-            Spacer()
-
-            ZStack {
-                Circle()
-                    .fill(Color.green.opacity(0.12))
-                    .frame(width: 120, height: 120)
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 64))
-                    .foregroundStyle(.green)
-            }
-
-            Text("Done!")
-                .font(.system(.title, design: .rounded))
-                .fontWeight(.bold)
-
-            Text(isPlanSelection ? "Your plan has been confirmed." : "Your order decision has been submitted.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 40)
-
-            Spacer()
-        }
-    }
-}
-
-#Preview {
-    ApprovalFlowView(
-        approval: nil,
-        mockApproval: PendingApproval(type: .mealPlanChoice(count: 3), timestamp: Date())
-    )
-    .environment(WebSocketClient())
-    .environment(APIClient())
 }

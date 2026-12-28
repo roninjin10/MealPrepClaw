@@ -63,8 +63,14 @@ final class OnboardingState {
         }
     }
 
-    func completeOnboarding() {
+    var canCompleteOnboarding: Bool {
+        !isComplete && generatedPlans.contains { $0.id == selectedPlanId }
+    }
+
+    func completeOnboarding(_ completion: () -> Void) {
+        guard canCompleteOnboarding else { return }
         isComplete = true
+        completion()
     }
 
     func buildProfile() -> UserProfile {

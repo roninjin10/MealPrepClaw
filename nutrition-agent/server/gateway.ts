@@ -8,6 +8,8 @@
  */
 
 import type { Server, ServerWebSocket } from "bun";
+import type { WeeklyMealPlan } from "../schemas/meal-plan.ts";
+import type { GroceryOrder } from "../schemas/grocery-order.ts";
 import { dbGet } from "./db-utils.ts";
 import { getSubscriptionStatus, stmts, type SubscriptionStatus } from "./db.ts";
 import {
@@ -31,6 +33,13 @@ interface ClientData {
   householdId: string;
 }
 
+export interface ApprovalRequest {
+  title: string;
+  summary: string;
+  plans?: Pick<WeeklyMealPlan, "plan_id" | "label" | "strategy" | "estimated_cost" | "estimated_prep_hours" | "calorie_adherence_p1" | "meals">[];
+  order?: Pick<GroceryOrder, "order_id" | "items" | "estimated_total">;
+}
+
 export interface WorkflowRun {
   id: string;
   workflow: string;
@@ -38,7 +47,7 @@ export interface WorkflowRun {
   startedAt: Date;
   input: Record<string, unknown>;
   approvals: Map<string, {
-    request: { title: string; summary: string };
+    request: ApprovalRequest;
     response?: { approved: boolean; data: unknown };
   }>;
 }
@@ -123,7 +132,7 @@ export function triggerWorkflow(
     workflow,
     status: "running",
     startedAt: new Date(),
-    input,
+    input: householdId ? { ...input, household_id: householdId } : input,
     approvals: new Map(),
   };
 
@@ -145,14 +154,13 @@ export function triggerWorkflow(
 export function requestApproval(
   runId: string,
   approvalId: string,
-  request: { title: string; summary: string },
+  request: ApprovalRequest,
   householdId: string,
 ): void {
   const run = activeRuns.get(runId);
-  if (run) {
-    run.status = "waiting_approval";
-    run.approvals.set(approvalId, { request });
-  }
+  if (!run || run.input.household_id !== householdId) return;
+  run.status = "waiting_approval";
+  run.approvals.set(approvalId, { request });
 
   broadcastToHousehold(householdId, {
     type: "approval.requested",
@@ -160,6 +168,8 @@ export function requestApproval(
     approval_id: approvalId,
     title: request.title,
     summary: request.summary,
+    plans: request.plans,
+    order: request.order,
   });
 
   console.log(`[gateway] Approval requested: "${request.title}" (run: ${runId}, approval: ${approvalId})`);
@@ -261,13 +271,10 @@ function handleMessage(ws: ServerWebSocket<ClientData>, raw: string | Buffer): v
         const data = message.data;
 
         const run = activeRuns.get(runId);
-        if (run) {
-          const approval = run.approvals.get(approvalId);
-          if (approval) {
-            approval.response = { approved, data };
-            run.status = "running";
-          }
-        }
+        const approval = run?.approvals.get(approvalId);
+        if (!run || run.input.household_id !== householdId || !approval || approval.response) break;
+        approval.response = { approved, data };
+        run.status = "running";
 
         broadcastToHousehold(householdId, {
           type: "approval.resolved",
@@ -295,7 +302,7 @@ function handleMessage(ws: ServerWebSocket<ClientData>, raw: string | Buffer): v
       }
 
       case "status": {
-        const runs = getActiveRuns();
+        const runs = getActiveRuns().filter((run) => run.input.household_id === householdId);
         ws.send(JSON.stringify({
           type: "status",
           active_runs: runs.map((run) => ({

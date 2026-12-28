@@ -312,6 +312,12 @@ final class APIClient: @unchecked Sendable {
 
     // MARK: - Plans + Orders
 
+    func getPendingApprovals() async throws -> [PendingApprovalWS] {
+        struct Response: Decodable { let approvals: [PendingApprovalWS] }
+        let response: Response = try await get("/api/workflows/approvals")
+        return response.approvals
+    }
+
     func getCurrentPlan() async throws -> CurrentPlanResponse {
         try await get("/api/plans/current")
     }

@@ -7,7 +7,7 @@ final class WebSocketClient: @unchecked Sendable {
     // MARK: - Public State
 
     var isConnected = false
-    var pendingApprovals: [PendingApprovalWS] = []
+    private(set) var pendingApprovals: [PendingApprovalWS] = []
     var serverSubscriptionStatus: ServerSubscriptionStatus?
 
     // MARK: - Private State
@@ -49,19 +49,43 @@ final class WebSocketClient: @unchecked Sendable {
     // MARK: - Disconnect
 
     func disconnect() {
+        pendingApprovals.removeAll()
         intentionalDisconnect = true
         teardown()
     }
 
     // MARK: - Send Approval Decision
 
-    func decideApproval(runId: String, approvalId: String, approved: Bool, data: [String: AnyCodableValue]? = nil) async throws {
-        let decision = ApprovalDecision(
-            runId: runId,
-            approvalId: approvalId,
-            approved: approved,
-            data: data
-        )
+    @MainActor
+    func receiveApproval(_ approval: PendingApprovalWS) {
+        if let index = pendingApprovals.firstIndex(where: { $0.id == approval.id }) {
+            pendingApprovals[index] = approval
+        } else {
+            pendingApprovals.append(approval)
+        }
+    }
+
+    @MainActor
+    func removeApproval(_ id: PendingApprovalWS.ID) {
+        pendingApprovals.removeAll { $0.id == id }
+    }
+
+    @MainActor
+    func retryDetails(for request: PendingApprovalWS, from pending: [PendingApprovalWS]) {
+        guard pendingApprovals.contains(request), !request.hasDetails else { return }
+        if let updated = pending.first(where: { $0.id == request.id }) {
+            receiveApproval(updated)
+        } else {
+            removeApproval(request.id)
+        }
+    }
+
+    @MainActor
+    func decideApproval(_ request: PendingApprovalWS, approved: Bool, selectedPlanId: String?) async throws {
+        guard pendingApprovals.contains(request),
+              let decision = request.decision(approved: approved, selectedPlanId: selectedPlanId) else {
+            throw APIError.invalidRequest("This approval changed. Please review the latest details.")
+        }
 
         let jsonData = try JSONEncoder().encode(decision)
         guard let jsonString = String(data: jsonData, encoding: .utf8) else {
@@ -75,7 +99,7 @@ final class WebSocketClient: @unchecked Sendable {
         try await ws.send(.string(jsonString))
 
         // Remove from pending list
-        pendingApprovals.removeAll { $0.approvalId == approvalId }
+        removeApproval(request.id)
     }
 
     // MARK: - Private: Connection Lifecycle
@@ -216,25 +240,15 @@ final class WebSocketClient: @unchecked Sendable {
     private func handleApprovalRequested(_ data: Data) {
         if let approval = try? JSONDecoder().decode(PendingApprovalWS.self, from: data) {
             Task { @MainActor in
-                // Avoid duplicates
-                if !self.pendingApprovals.contains(where: { $0.approvalId == approval.approvalId }) {
-                    self.pendingApprovals.append(approval)
-                }
+                self.receiveApproval(approval)
             }
         }
     }
 
     private func handleApprovalResolved(_ data: Data) {
-        struct ResolvedMessage: Codable {
-            var approvalId: String
-            enum CodingKeys: String, CodingKey {
-                case approvalId = "approval_id"
-            }
-        }
-
-        if let msg = try? JSONDecoder().decode(ResolvedMessage.self, from: data) {
+        if let id = try? JSONDecoder().decode(PendingApprovalWS.ID.self, from: data) {
             Task { @MainActor in
-                self.pendingApprovals.removeAll { $0.approvalId == msg.approvalId }
+                self.removeApproval(id)
             }
         }
     }

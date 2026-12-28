@@ -490,10 +490,14 @@ describe("WebSocket workflow and approval events", () => {
 
       // Inject approval gate via gateway
       const gatewayMod = await import("../../server/gateway.ts");
+      const plans = [{
+        plan_id: "plan-42", label: "Late shifts", strategy: "low_effort" as const,
+        estimated_cost: 49, estimated_prep_hours: 1, calorie_adherence_p1: 0.97, meals: [],
+      }];
       gatewayMod.requestApproval(
         run_id,
         "ws-approval-requested-test",
-        { title: "Plan review", summary: "Review the meal plan before ordering" },
+        { title: "Plan review", summary: "Review the meal plan before ordering", plans },
         household.household_id,
       );
 
@@ -505,6 +509,12 @@ describe("WebSocket workflow and approval events", () => {
       expect(requested.type).toBe("approval.requested");
       expect(requested.run_id).toBe(run_id);
       expect(requested.approval_id).toBe("ws-approval-requested-test");
+      expect(requested.plans).toEqual(plans);
+      const retry = await authFetch("/api/workflows/approvals", aliceToken);
+      const pending = await retry.json() as any;
+      expect(pending.approvals.find((a: any) =>
+        a.run_id === run_id && a.approval_id === requested.approval_id
+      )?.plans).toEqual(plans);
       expect(requested.title).toBe("Plan review");
       expect(requested.summary).toBe("Review the meal plan before ordering");
     } finally {

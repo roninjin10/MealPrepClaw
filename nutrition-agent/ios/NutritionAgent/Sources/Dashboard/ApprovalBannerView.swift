@@ -1,31 +1,13 @@
 import SwiftUI
 
 struct ApprovalBannerView: View {
-    let approval: PendingApproval
+    let approval: PendingApprovalWS
     var onTap: () -> Void = {}
     var onDismiss: () -> Void = {}
 
-    private var message: String {
-        switch approval.type {
-        case .mealPlanChoice(let count):
-            "\(count) meal plans ready for review"
-        case .groceryOrder(let total):
-            "Grocery order ready ($\(String(format: "%.2f", total)))"
-        }
-    }
-
-    private var buttonLabel: String {
-        switch approval.type {
-        case .mealPlanChoice: "Choose"
-        case .groceryOrder: "Review"
-        }
-    }
-
     private var iconName: String {
-        switch approval.type {
-        case .mealPlanChoice: "list.clipboard"
-        case .groceryOrder: "cart"
-        }
+        if approval.order != nil { return "cart" }
+        return "list.clipboard"
     }
 
     var body: some View {
@@ -46,7 +28,7 @@ struct ApprovalBannerView: View {
                     .foregroundStyle(.white.opacity(0.8))
                     .tracking(1.0)
                 
-                Text(message)
+                Text(approval.title)
                     .font(.subheadline)
                     .fontWeight(.bold)
                     .foregroundStyle(.white)
@@ -59,7 +41,7 @@ struct ApprovalBannerView: View {
                 Haptics.impact(.medium)
                 onTap()
             }) {
-                Text(buttonLabel)
+                Text("Review")
                     .font(.system(.subheadline, design: .rounded))
                     .fontWeight(.bold)
                     .foregroundStyle(Color.orange)
@@ -110,19 +92,8 @@ struct ApprovalBannerView: View {
 }
 
 #Preview {
-    VStack(spacing: 16) {
-        ApprovalBannerView(
-            approval: PendingApproval(
-                type: .mealPlanChoice(count: 3),
-                timestamp: Date()
-            )
-        )
-        ApprovalBannerView(
-            approval: PendingApproval(
-                type: .groceryOrder(total: 134.20),
-                timestamp: Date()
-            )
-        )
-    }
+    ApprovalBannerView(approval: PendingApprovalWS(
+        runId: "demo", approvalId: "pick", title: "Choose a meal plan", summary: "Review the weekly options."
+    ))
     .padding()
 }

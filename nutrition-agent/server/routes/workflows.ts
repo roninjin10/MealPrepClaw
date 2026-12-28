@@ -16,7 +16,7 @@ import { ApiError, parseJsonBody, withErrorHandling } from "../http.ts";
 import {
   getActiveRuns,
   triggerWorkflow,
-  type WorkflowRun,
+  type ApprovalRequest,
 } from "../gateway.ts";
 
 type Env = {
@@ -67,12 +67,10 @@ workflows.get(
     const user = c.get("user");
     const runs = getActiveRuns();
 
-    const pending: Array<{
+    const pending: Array<ApprovalRequest & {
       run_id: string;
       workflow: string;
       approval_id: string;
-      title: string;
-      summary: string;
       requested_at: string;
     }> = [];
 
@@ -80,7 +78,7 @@ workflows.get(
       // Only return approvals for the user's household.
       // The run input includes household_id when triggered via cron or REST.
       const runHousehold = run.input?.household_id as string | undefined;
-      if (runHousehold && runHousehold !== user.household_id) {
+      if (runHousehold !== user.household_id) {
         continue;
       }
 
@@ -92,6 +90,8 @@ workflows.get(
             approval_id: approvalId,
             title: approval.request.title,
             summary: approval.request.summary,
+            plans: approval.request.plans,
+            order: approval.request.order,
             requested_at: run.startedAt.toISOString(),
           });
         }
