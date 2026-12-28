@@ -76,8 +76,10 @@ app.route("/api/workflows", workflowRoutes);
 
 // ── SQLite backup ────────────────────────────────────────────────────
 
-app.post("/api/admin/backup", authMiddleware, withErrorHandling("admin.backup", async (c) => {
-  const user = c.get("user") as AuthUser;
+type AuthEnv = { Variables: { user: AuthUser } };
+
+app.post("/api/admin/backup", authMiddleware, withErrorHandling<AuthEnv>("admin.backup", async (c) => {
+  const user = c.get("user");
   if (user.role !== "admin") {
     throw new ApiError(403, "forbidden", "Admin role required");
   }

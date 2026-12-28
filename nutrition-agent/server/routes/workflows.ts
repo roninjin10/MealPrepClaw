@@ -39,7 +39,7 @@ const triggerSchema = z.object({
 
 workflows.post(
   "/trigger",
-  withErrorHandling("workflows.trigger", async (c) => {
+  withErrorHandling<Env>("workflows.trigger", async (c) => {
     const user = c.get("user");
     const { workflow, input } = await parseJsonBody(c, triggerSchema);
 
@@ -63,7 +63,7 @@ workflows.post(
 
 workflows.get(
   "/approvals",
-  withErrorHandling("workflows.approvals.list", async (c) => {
+  withErrorHandling<Env>("workflows.approvals.list", async (c) => {
     const user = c.get("user");
     const runs = getActiveRuns();
 
@@ -112,9 +112,9 @@ const decideSchema = z.object({
 
 workflows.post(
   "/approvals/:id/decide",
-  withErrorHandling("workflows.approvals.decide", async (c) => {
+  withErrorHandling<Env>("workflows.approvals.decide", async (c) => {
     const user = c.get("user");
-    const approvalId = c.req.param("id");
+    const approvalId = c.req.param("id") ?? "";
     const { run_id, approved, data } = await parseJsonBody(c, decideSchema);
 
     const runs = getActiveRuns();

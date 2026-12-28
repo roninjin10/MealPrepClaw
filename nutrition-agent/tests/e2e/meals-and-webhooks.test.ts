@@ -509,7 +509,7 @@ describe("Subscription webhook", () => {
       body: JSON.stringify({
         original_transaction_id: TEST_TRANSACTION_ID,
         product_id: "com.nutrition.premium.monthly",
-        expires_at: "2026-05-07T00:00:00Z",
+        expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
       }),
     });
 
@@ -615,7 +615,7 @@ describe("Subscription webhook", () => {
       body: JSON.stringify({
         original_transaction_id: TEST_TRANSACTION_ID,
         product_id: "com.nutrition.premium.monthly",
-        expires_at: "2026-06-07T00:00:00Z",
+        expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
       }),
     });
 

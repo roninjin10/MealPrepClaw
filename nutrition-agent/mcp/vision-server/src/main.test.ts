@@ -1,13 +1,14 @@
-import { describe, test, expect, beforeAll, afterAll } from "bun:test";
+import { describe, test, expect, beforeAll, afterAll, spyOn } from "bun:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { join } from "node:path";
+import { usdaFetch } from "../../../tests/mocks/usda";
 import { Cache } from "./cache";
-import { searchFoods, extractMacros, matchFood } from "./usda-client";
+import { searchFoods, extractMacros } from "./usda-client";
 import { computeConfidence } from "./confidence";
 import type { FoodItemEstimate } from "../../../schemas/calorie-estimate";
 
-const SERVER_PATH = join(import.meta.dir, "main.ts");
+const SERVER_PATH = join(import.meta.dir, "../../../tests/mocks/vision-server.ts");
 const TIMEOUT = 60_000;
 
 // ── Helpers ───────────────────────────────────────────────────────────────
@@ -24,26 +25,6 @@ function makeFoodItem(overrides?: Partial<FoodItemEstimate>): FoodItemEstimate {
     usda_match: "171534",
     ...overrides,
   };
-}
-
-// Try a search but skip on rate limit
-async function trySearch(
-  query: string,
-  dataType?: string,
-  pageSize?: number,
-): Promise<Awaited<ReturnType<typeof searchFoods>> | null> {
-  try {
-    return await searchFoods(query, dataType, pageSize);
-  } catch (e: any) {
-    if (
-      e.message?.includes("429") ||
-      e.message?.includes("OVER_RATE_LIMIT") ||
-      e.message?.includes("403")
-    ) {
-      return null;
-    }
-    throw e;
-  }
 }
 
 // ── Cache Tests ───────────────────────────────────────────────────────────
@@ -269,17 +250,14 @@ describe("computeConfidence", () => {
   });
 });
 
-// ── USDA Live API Tests ───────────────────────────────────────────────────
+// ── USDA API Tests ───────────────────────────────────────────────────
 
-describe("USDA search (live API, DEMO_KEY)", () => {
+describe("USDA search", () => {
   test(
     "returns results for common foods",
     async () => {
-      const result = await trySearch("chicken breast", undefined, 3);
-      if (!result) {
-        console.log("  [skipped - rate limited]");
-        return;
-      }
+      using requests = spyOn(globalThis, "fetch").mockImplementation(usdaFetch);
+      const result = await searchFoods("chicken breast", undefined, 3);
       expect(result.totalHits).toBeGreaterThan(0);
       expect(result.foods.length).toBeGreaterThan(0);
       expect(result.foods[0].fdcId).toBeGreaterThan(0);
@@ -290,17 +268,13 @@ describe("USDA search (live API, DEMO_KEY)", () => {
   );
 
   test(
-    "extractMacros works on live search results",
+    "extractMacros works on search results",
     async () => {
-      const result = await trySearch("egg whole cooked", undefined, 1);
-      if (!result) {
-        console.log("  [skipped - rate limited]");
-        return;
-      }
+      using requests = spyOn(globalThis, "fetch").mockImplementation(usdaFetch);
+      const result = await searchFoods("egg whole cooked", undefined, 1);
       expect(result.foods.length).toBeGreaterThan(0);
       const macros = extractMacros(result.foods[0].foodNutrients);
-      expect(macros.calories).toBeGreaterThan(0);
-      expect(macros.protein_g).toBeGreaterThan(0);
+      expect(macros).toEqual({ calories: 155, protein_g: 12.6, carbs_g: 1.1, fat_g: 10.6 });
     },
     TIMEOUT,
   );
@@ -322,16 +296,8 @@ describe("USDA cached search", () => {
   test(
     "caches search results and second call hits cache",
     async () => {
-      let result;
-      try {
-        result = await searchFoods("apple", undefined, 2, cache);
-      } catch (e: any) {
-        if (e.message?.includes("429") || e.message?.includes("403")) {
-          console.log("  [skipped - rate limited]");
-          return;
-        }
-        throw e;
-      }
+      using requests = spyOn(globalThis, "fetch").mockImplementation(usdaFetch);
+      const result = await searchFoods("apple", undefined, 2, cache);
       expect(result.foods.length).toBeGreaterThan(0);
 
       // Verify it's in cache
@@ -342,6 +308,7 @@ describe("USDA cached search", () => {
       // Second call should return cached data
       const second = await searchFoods("apple", undefined, 2, cache);
       expect(second).toEqual(result);
+      expect(requests).toHaveBeenCalledTimes(1);
     },
     TIMEOUT,
   );
@@ -417,17 +384,8 @@ describe("MCP server (subprocess)", () => {
       const text = (result.content as Array<{ type: string; text: string }>)[0].text;
       const parsed = JSON.parse(text);
 
-      if (parsed.error?.includes("429") || parsed.error?.includes("OVER_RATE_LIMIT")) {
-        console.log("  [skipped - rate limited]");
-        return;
-      }
-
-      if (parsed.error) {
-        // USDA_API_KEY might not be set - that's ok
-        console.log(`  [skipped - ${parsed.error}]`);
-        return;
-      }
-
+      expect(result.isError).toBeFalsy();
+      expect(parsed.foods[0].per_100g.calories).toBe(89);
       expect(parsed.query).toBe("banana");
       expect(parsed.total_hits).toBeGreaterThan(0);
       expect(parsed.foods.length).toBeGreaterThan(0);

@@ -21,7 +21,6 @@ import {
   spawnInstacartServer,
   spawnVisionServer,
   parseToolResult,
-  isTransientError,
 } from "./mcp-helpers";
 import type { DailyHealth } from "../../schemas/health-summary";
 
@@ -366,17 +365,7 @@ describe("Vision -> Calorie Estimate flow", () => {
 
       const parsed = parseToolResult(result);
 
-      // Handle rate-limit gracefully
-      if (parsed.error && isTransientError(parsed)) {
-        console.log("  [skipped - USDA rate limited]");
-        return;
-      }
-
-      if (parsed.error) {
-        console.log(`  [skipped - ${parsed.error}]`);
-        return;
-      }
-
+      expect(result.isError).toBeFalsy();
       expect(parsed.query).toBe("chicken breast");
       expect(parsed.total_hits).toBeGreaterThan(0);
       expect(parsed.foods.length).toBeGreaterThan(0);
@@ -399,26 +388,15 @@ describe("Vision -> Calorie Estimate flow", () => {
   test(
     "vision.usda_food_details returns full nutrition for a known FDC ID",
     async () => {
-      // First search to get a real FDC ID (or skip if rate-limited)
+      // Use the FDC ID returned by search for the detail request.
       const searchResult = await vis.client.callTool({
         name: "vision.usda_search",
         arguments: { query: "banana raw", page_size: 1 },
       });
       const searchParsed = parseToolResult(searchResult);
 
-      if (searchParsed.error && isTransientError(searchParsed)) {
-        console.log("  [skipped - USDA rate limited]");
-        return;
-      }
-      if (searchParsed.error) {
-        console.log(`  [skipped - ${searchParsed.error}]`);
-        return;
-      }
-      if (!searchParsed.foods || searchParsed.foods.length === 0) {
-        console.log("  [skipped - no search results]");
-        return;
-      }
-
+      expect(searchResult.isError).toBeFalsy();
+      expect(searchParsed.foods).toHaveLength(1);
       const fdcId = String(searchParsed.foods[0].fdc_id);
 
       const detailResult = await vis.client.callTool({
@@ -427,17 +405,10 @@ describe("Vision -> Calorie Estimate flow", () => {
       });
       const detail = parseToolResult(detailResult);
 
-      if (detail.error && isTransientError(detail)) {
-        console.log("  [skipped - USDA rate limited on detail]");
-        return;
-      }
-      if (detail.error) {
-        console.log(`  [skipped - ${detail.error}]`);
-        return;
-      }
-
-      // Verify nutrition data shape
-      expect(detail).toHaveProperty("fdc_id");
+      expect(detailResult.isError).toBeFalsy();
+      expect(detail.fdc_id).toBe(Number(fdcId));
+      expect(detail.macros_per_100g).toEqual(searchParsed.foods[0].per_100g);
+      expect(detail.full_nutrients.Energy).toEqual({ amount: 89, unit: "kcal" });
       expect(detail).toHaveProperty("description");
       expect(detail).toHaveProperty("data_type");
       expect(detail).toHaveProperty("macros_per_100g");
@@ -452,10 +423,8 @@ describe("Vision -> Calorie Estimate flow", () => {
   );
 
   test(
-    "vision.estimate_meal is skipped (requires ANTHROPIC_API_KEY)",
+    "vision.estimate_meal exposes the expected input schema",
     async () => {
-      // This test documents that estimate_meal is intentionally not tested
-      // in e2e because it requires a real ANTHROPIC_API_KEY for Claude Vision.
       const { tools } = await vis.client.listTools();
       const mealTool = tools.find((t) => t.name === "vision.estimate_meal");
       expect(mealTool).toBeDefined();
@@ -552,19 +521,11 @@ describe("Cross-server data flow", () => {
       });
       const chickenParsed = parseToolResult(chickenNutrition);
 
-      if (chickenParsed.error && isTransientError(chickenParsed)) {
-        console.log("  [USDA verification skipped - rate limited]");
-        // Even without USDA verification, the data flow is proven:
-        // healthkit summary -> calorie computation -> instacart search all work
-        return;
-      }
-
-      if (!chickenParsed.error && chickenParsed.foods?.length > 0) {
-        const usdaChicken = chickenParsed.foods[0];
-        // Chicken breast should have high protein, low carbs
-        expect(usdaChicken.per_100g.protein_g).toBeGreaterThan(20);
-        expect(usdaChicken.per_100g.carbs_g).toBeLessThan(5);
-      }
+      expect(chickenNutrition.isError).toBeFalsy();
+      expect(chickenParsed.foods).toHaveLength(1);
+      const usdaChicken = chickenParsed.foods[0];
+      expect(usdaChicken.per_100g.protein_g).toBeGreaterThan(20);
+      expect(usdaChicken.per_100g.carbs_g).toBeLessThan(5);
 
       // ── Verify data shapes are compatible across servers ──────────
       // The weekly summary has fields the target computation needs

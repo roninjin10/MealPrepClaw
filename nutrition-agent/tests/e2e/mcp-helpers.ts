@@ -18,7 +18,7 @@ const PROJECT_ROOT = resolve(import.meta.dir, "..", "..");
 
 const HEALTHKIT_ENTRY = resolve(PROJECT_ROOT, "mcp/healthkit-server/src/main.ts");
 const INSTACART_ENTRY = resolve(PROJECT_ROOT, "mcp/instacart-bridge/index.ts");
-const VISION_ENTRY = resolve(PROJECT_ROOT, "mcp/vision-server/src/main.ts");
+const VISION_ENTRY = resolve(PROJECT_ROOT, "tests/mocks/vision-server.ts");
 
 // ── Types ───────────────────────────────────────────────────────────────
 
@@ -61,20 +61,6 @@ export function parseToolResult(result: {
     throw new Error("Tool result has no text content");
   }
   return JSON.parse(content[0].text);
-}
-
-/**
- * Check whether a tool result indicates a rate-limit or network error
- * that should cause the test to be skipped rather than failed.
- */
-export function isTransientError(parsed: Record<string, any>): boolean {
-  const err = String(parsed.error ?? "");
-  return (
-    err.includes("429") ||
-    err.includes("OVER_RATE_LIMIT") ||
-    err.includes("403") ||
-    err.includes("fetch failed")
-  );
 }
 
 // ── HealthKit server ────────────────────────────────────────────────────
@@ -273,15 +259,6 @@ export async function spawnInstacartServer(
 
 // ── Vision server ───────────────────────────────────────────────────────
 
-/**
- * Spawn the vision MCP server as a subprocess.
- *
- * Note: The USDA client in the vision server uses a hardcoded base URL
- * (https://api.nal.usda.gov/fdc/v1), so USDA searches will hit the real
- * API with DEMO_KEY unless USDA_API_KEY is set. Tests that call
- * vision.usda_search or vision.usda_food_details should handle rate-limit
- * errors gracefully using isTransientError().
- */
 export async function spawnVisionServer(): Promise<McpHandle> {
   const tempDir = mkdtempSync(join(tmpdir(), "e2e-vision-"));
 
